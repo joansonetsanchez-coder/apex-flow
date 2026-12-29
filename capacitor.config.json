@@ -1,0 +1,8 @@
+{
+  "appId": "com.joanpkr.apexflow",
+  "appName": "APEX FLOW",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
