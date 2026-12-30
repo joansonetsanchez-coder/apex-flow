@@ -277,4 +277,1164 @@
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_desc">Descripción</label>
+                        <textarea id="custom-desc" required rows="2" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_diff">Dificultad</label>
+                            <select id="custom-diff" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                                <option value="basic">Básico</option>
+                                <option value="inter">Intermedio</option>
+                                <option value="adv">Avanzado</option>
+                                <option value="elite">Élite</option>
+                                <option value="legend">Leyenda</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-zinc-400">XP</label>
+                            <input id="custom-xp" required type="number" min="10" max="1000" value="150" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                        </div>
+                    </div>
+                    <button type="submit" class="mt-2 w-full rounded-xl bg-gradient-to-r from-electric to-blue-600 py-3 font-display text-sm font-black uppercase tracking-wider text-obsidian shadow-lg shadow-electric/25" data-i18n="save_trick">
+                        Guardar truco
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal de Escalera de Rangos -->
+        <div id="ranks-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl no-scrollbar">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="rank_ladder">Escalera de Rangos</h3>
+                    <button onclick="closeRanksModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div id="ranks-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Modal de Publicar Vídeo -->
+        <div id="add-video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="post_video_title">Publicar vídeo</h3>
+                    <button onclick="closeVideoModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form onsubmit="submitVideoPost(event)" class="space-y-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_caption">Título / Truco</label>
+                        <input id="video-caption" required type="text" placeholder="Ej: Mi primer Full en el parque" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_file">Subir vídeo desde tu móvil</label>
+                        <input id="video-file" type="file" accept="video/*" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-electric/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_url">O pega un enlace de vídeo (.mp4)</label>
+                        <input id="video-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <button type="submit" class="mt-2 w-full rounded-xl bg-gradient-to-r from-ferrari to-orange-600 py-3 font-display text-sm font-black uppercase tracking-wider text-white shadow-lg shadow-ferrari/25" data-i18n="publish">
+                        Publicar
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // 0. SOPORTE PWA & FIREBASE RANKING ONLINE
+        // ============================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCDJwi7guifCjxk8z72J_hX0AoI5EACMPM",
+            authDomain: "ranking-apex-flow.firebaseapp.com",
+            databaseURL: "https://ranking-apex-flow-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "ranking-apex-flow",
+            storageBucket: "ranking-apex-flow.firebasestorage.app",
+            messagingSenderId: "578326578927",
+            appId: "1:578326578927:web:369e122913628619f5bd1a",
+            measurementId: "G-1B0X553MNT"
+        };
+
+        let db = null;
+        let onlineRanking = [];
+        let rankingStatus = 'Modo local';
+
+        function getAthleteDocId(user) {
+            if (user && user.email) {
+                return btoa(user.email).replace(/=/g, '').replace(/\//g, '_').replace(/\+/g, '-');
+            }
+            let id = localStorage.getItem('apex_device_id');
+            if (!id) {
+                id = 'guest_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem('apex_device_id', id);
+            }
+            return id;
+        }
+
+        function initOnlineRanking() {
+            if (typeof firebase === 'undefined' || !firebase.firestore) {
+                rankingStatus = 'Modo local (Firebase no cargado)';
+                return;
+            }
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.firestore();
+                rankingStatus = 'Online · Firestore en tiempo real';
+
+                db.collection('apexflow_ranking')
+                    .orderBy('xp', 'desc')
+                    .limit(25)
+                    .onSnapshot((snap) => {
+                        onlineRanking = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                        if (state.currentTab === 'ranking') render();
+                    }, (err) => {
+                        console.warn('Firestore snapshot error:', err);
+                        rankingStatus = 'Error Firestore (revisa reglas)';
+                        if (state.currentTab === 'ranking') render();
+                    });
+            } catch (e) {
+                console.warn('Firebase init error:', e);
+                rankingStatus = 'Modo local';
+            }
+        }
+
+        async function syncXPToCloud() {
+            if (!db) return;
+            try {
+                const user = getCurrentUser();
+                const rank = getCurrentRank();
+                const docId = getAthleteDocId(user);
+                await db.collection('apexflow_ranking').doc(docId).set({
+                    username: (user && user.username) || t('you'),
+                    xp: Number(state.xp) || 0,
+                    rankId: rank.id,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Firestore sync error:', e);
+            }
+        }
+
+        const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090B"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#00D2FF" stroke-width="18"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="220" font-weight="900" fill="#00D2FF">AF</text></svg>`;
+        const APP_ICON_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = APP_ICON_URL;
+        document.head.appendChild(appleIcon);
+
+        const manifestObj = {
+            name: 'APEX FLOW - Parkour & Acrobacias',
+            short_name: 'APEX FLOW',
+            description: 'App de seguimiento de parkour, acrobacias, retos y animaciones 3D.',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#09090B',
+            theme_color: '#09090B',
+            orientation: 'portrait',
+            icons: [
+                { src: APP_ICON_URL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                { src: APP_ICON_URL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(regs => {
+                regs.forEach(r => r.unregister());
+            }).catch(() => {});
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('install-btn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        });
+
+        function isStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function triggerInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    const btn = document.getElementById('install-btn');
+                    if (btn) btn.classList.add('hidden');
+                });
+            } else {
+                document.getElementById('install-modal').classList.replace('hidden', 'flex');
+            }
+        }
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.replace('flex', 'hidden');
+        }
+
+        // ============================================================
+        // 1. DICCIONARIO DE IDIOMAS (ES / CA / EN)
+        // ============================================================
+        const I18N = {
+            es: {
+                nav_profile: 'Perfil', nav_tricks: 'Trucos', nav_feed: 'Vídeos', nav_challenges: 'Retos', nav_ranking: 'Ranking',
+                header_sub: 'Parkour & Acrobacias',
+                install_short: 'App', install_title: 'Instalar APEX FLOW',
+                install_android: 'Pulsa el menú ⋮ arriba a la derecha y selecciona "Instalar aplicación" o "Añadir a pantalla de inicio".',
+                install_ios: 'Pulsa el botón Compartir (cuadrado con flecha) abajo y selecciona "Añadir a pantalla de inicio".',
+                rank_ladder: 'Escalera de Rangos', view_ranks: 'Ver rangos',
+                streak: 'Racha', completed: 'Trucos', xp_total: 'XP Total',
+                language: 'Idioma', follow_ig: 'Sigue a joanPKR en Instagram', ig_sub: 'Vídeos, combos y novedades',
+                search_placeholder: 'Buscar truco...', all: 'Todos', acro: 'Acrobacias', vaults: 'Passavalles', jumps: 'Salts', walls: 'Murs', bars: 'Barres',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Añadir nuevo truco', trick_name: 'Nombre', trick_cat: 'Categoría', trick_desc: 'Descripción', trick_diff: 'Dificultad', save_trick: 'Guardar truco',
+                done: 'Hecho', mark: 'Marcar', drag_3d: 'Arrastra para rotar 3D',
+                challenges_title: 'Retos Diarios', challenges_sub: 'Completa misiones para ganar XP extra',
+                feed_title: 'Comunidad', feed_sub: 'Sube tus acrobacias y movimientos', post_btn: '+ Subir',
+                post_video_title: 'Publicar vídeo', video_caption: 'Título / Truco', video_file: 'Subir vídeo desde tu móvil', video_url: 'O pega un enlace (.mp4)', publish: 'Publicar',
+                empty_feed: 'Todavía no hay vídeos. ¡Sé el primero en publicar tu truco!',
+                comment_ph: 'Escribe un comentario...', send: 'Enviar', shared: '¡Enlace copiado!',
+                ranking_title: 'Clasificación Real', ranking_sub: 'Sin bots · Solo atletas reales', you: 'Tú',
+                diff_basic: 'Básico', diff_inter: 'Intermedio', diff_adv: 'Avanzado', diff_elite: 'Élite', diff_legend: 'Leyenda',
+                rank_up: '¡Nuevo Rango!'
+            },
+            ca: {
+                nav_profile: 'Perfil', nav_tricks: 'Trucs', nav_feed: 'Vídeos', nav_challenges: 'Reptes', nav_ranking: 'Rànquing',
+                header_sub: 'Parkour & Acrobàcies',
+                install_short: 'App', install_title: 'Instal·lar APEX FLOW',
+                install_android: 'Prem el menú ⋮ a dalt a la dreta i selecciona "Instal·lar aplicació" o "Afegir a la pantalla d’inici".',
+                install_ios: 'Prem el botó Compartir (quadrat amb fletxa) a baix i selecciona "Afegir a la pantalla d’inici".',
+                rank_ladder: 'Escala de Rangs', view_ranks: 'Veure rangs',
+                streak: 'Ratxa', completed: 'Trucs', xp_total: 'XP Total',
+                language: 'Idioma', follow_ig: 'Segueix joanPKR a Instagram', ig_sub: 'Vídeos, combos i novetats',
+                search_placeholder: 'Cercar truc...', all: 'Tots', acro: 'Acrobàcies', vaults: 'Passavalles', jumps: 'Salts', walls: 'Murs', bars: 'Barres',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Afegir nou truc', trick_name: 'Nom', trick_cat: 'Categoria', trick_desc: 'Descripció', trick_diff: 'Dificultat', save_trick: 'Guardar truc',
+                done: 'Fet', mark: 'Marcar', drag_3d: 'Arrossega per rotar 3D',
+                challenges_title: 'Reptes Diaris', challenges_sub: 'Completa missions per guanyar XP extra',
+                feed_title: 'Comunitat', feed_sub: 'Puja les teves acrobàcies i moviments', post_btn: '+ Pujar',
+                post_video_title: 'Publicar vídeo', video_caption: 'Títol / Truc', video_file: 'Pujar vídeo des del mòbil', video_url: 'O enganxa un enllaç (.mp4)', publish: 'Publicar',
+                empty_feed: 'Encara no hi ha vídeos. Sigues el primer a publicar el teu truc!',
+                comment_ph: 'Escriu un comentari...', send: 'Enviar', shared: 'Enllaç copiat!',
+                ranking_title: 'Classificació Real', ranking_sub: 'Sense bots · Només atletes reals', you: 'Tu',
+                diff_basic: 'Bàsic', diff_inter: 'Intermedi', diff_adv: 'Avançat', diff_elite: 'Èlit', diff_legend: 'Llegenda',
+                rank_up: 'Nou Rang!'
+            },
+            en: {
+                nav_profile: 'Profile', nav_tricks: 'Tricks', nav_feed: 'Videos', nav_challenges: 'Quests', nav_ranking: 'Ranking',
+                header_sub: 'Parkour & Acrobatics',
+                install_short: 'App', install_title: 'Install APEX FLOW',
+                install_android: 'Tap the ⋮ menu at top right and select "Install app" or "Add to Home screen".',
+                install_ios: 'Tap the Share button (square with arrow) below and select "Add to Home Screen".',
+                rank_ladder: 'Rank Ladder', view_ranks: 'View ranks',
+                streak: 'Streak', completed: 'Tricks', xp_total: 'Total XP',
+                language: 'Language', follow_ig: 'Follow joanPKR on Instagram', ig_sub: 'Videos, combos & updates',
+                search_placeholder: 'Search trick...', all: 'All', acro: 'Acrobatics', vaults: 'Vaults', jumps: 'Jumps', walls: 'Walls', bars: 'Bars',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Add new trick', trick_name: 'Name', trick_cat: 'Category', trick_desc: 'Description', trick_diff: 'Difficulty', save_trick: 'Save trick',
+                done: 'Done', mark: 'Check', drag_3d: 'Drag to rotate 3D',
+                challenges_title: 'Daily Quests', challenges_sub: 'Complete quests to earn bonus XP',
+                feed_title: 'Community', feed_sub: 'Upload your flips & parkour lines', post_btn: '+ Upload',
+                post_video_title: 'Post video', video_caption: 'Title / Trick', video_file: 'Upload from device', video_url: 'Or paste a video URL (.mp4)', publish: 'Publish',
+                empty_feed: 'No videos yet. Be the first to post your trick!',
+                comment_ph: 'Write a comment...', send: 'Send', shared: 'Link copied!',
+                ranking_title: 'Real Leaderboard', ranking_sub: 'No bots · Real athletes only', you: 'You',
+                diff_basic: 'Basic', diff_inter: 'Intermediate', diff_adv: 'Advanced', diff_elite: 'Elite', diff_legend: 'Legend',
+                rank_up: 'Rank Up!'
+            }
+        };
+
+        // ============================================================
+        // 2. SISTEMA DE RANGOS ÉPICOS
+        // ============================================================
+        const RANKS = [
+            { id: 'novato', minXP: 0, name: { es: 'Novato', ca: 'Novell', en: 'Rookie' }, color: '#94A3B8', glow: 'rgba(148,163,184,0.35)' },
+            { id: 'aprendiz', minXP: 300, name: { es: 'Aprendiz', ca: 'Aprenent', en: 'Apprentice' }, color: '#38BDF8', glow: 'rgba(56,189,248,0.45)' },
+            { id: 'freerunner', minXP: 900, name: { es: 'Freerunner', ca: 'Freerunner', en: 'Freerunner' }, color: '#00D2FF', glow: 'rgba(0,210,255,0.55)' },
+            { id: 'acrobata', minXP: 2000, name: { es: 'Acróbata', ca: 'Acròbata', en: 'Acrobat' }, color: '#A855F7', glow: 'rgba(168,85,247,0.55)' },
+            { id: 'maestro', minXP: 3800, name: { es: 'Maestro del Flow', ca: 'Mestre del Flow', en: 'Flow Master' }, color: '#FF2800', glow: 'rgba(255,40,0,0.6)' },
+            { id: 'leyenda', minXP: 6000, name: { es: 'Leyenda del Parkour', ca: 'Llegenda del Parkour', en: 'Parkour Legend' }, color: '#FACC15', glow: 'rgba(250,204,21,0.65)' }
+        ];
+
+        function getRankBadgeSVG(rank, size = 64) {
+            return `
+            <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-lg">
+                <defs>
+                    <linearGradient id="grad-${rank.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${rank.color}"/>
+                        <stop offset="100%" stop-color="#09090B"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="url(#grad-${rank.id})" stroke="${rank.color}" stroke-width="4"/>
+                <polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+                <path d="M50 28 L57 44 L74 46 L61 57 L65 74 L50 65 L35 74 L39 57 L26 46 L43 44 Z" fill="${rank.color}" opacity="0.95"/>
+            </svg>`;
+        }
+
+        // ============================================================
+        // 3. CATÁLOGO COMPLETO DE TRUCOS
+        // ============================================================
+        const DEFAULT_TRICKS = [
+            { id: 'frontflip', cat: 'acro_front', anim: 'frontflip', diff: 'inter', xp: 120, name: 'Frontflip', desc: { ca: 'Mortal cap endavant.', es: 'Mortal hacia adelante.', en: 'Forward somersault in the air.' } },
+            { id: 'barani', cat: 'acro_front', anim: 'frontflip', diff: 'inter', xp: 160, name: 'Barani', desc: { ca: '1/2 gir.', es: '1/2 giro.', en: 'Frontflip with 1/2 twist.' } },
+            { id: 'rudi', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 240, name: 'Rudi', desc: { ca: '1 gir i mig.', es: '1 giro y medio.', en: 'Frontflip with 1.5 twists.' } },
+            { id: 'randi', cat: 'acro_front', anim: 'frontflip', diff: 'elite', xp: 340, name: 'Randi', desc: { ca: '2 girs i mig.', es: '2 giros y medio.', en: 'Frontflip with 2.5 twists.' } },
+            { id: 'adolf', cat: 'acro_front', anim: 'frontflip', diff: 'legend', xp: 450, name: 'Adolf', desc: { ca: '3 girs i mig.', es: '3 giros y medio.', en: 'Frontflip with 3.5 twists.' } },
+            { id: 'adi', cat: 'acro_front', anim: 'frontflip', diff: 'legend', xp: 550, name: 'Adi', desc: { ca: '4 girs i mig.', es: '4 giros y medio.', en: 'Frontflip with 4.5 twists.' } },
+            { id: 'webster', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 190, name: 'Webster', desc: { ca: 'Frontflip xutant enrere.', es: 'Frontflip pateando hacia atrás.', en: 'One-leg frontflip kicking back.' } },
+            { id: 'atwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'A twist', desc: { ca: 'Aerial amb gir horitzontal.', es: 'Aerial con giro horizontal.', en: 'Aerial twisting flip.' } },
+            { id: 'btwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'B twist', desc: { ca: 'Butterfly kick amb 360º.', es: 'Butterfly kick con giro 360º.', en: 'Butterfly kick with a 360 twist.' } },
+            { id: 'backflip', cat: 'acro_back', anim: 'backflip', diff: 'inter', xp: 120, name: 'Backflip', desc: { ca: 'Mortal cap enrere.', es: 'Mortal hacia atrás.', en: 'Backward somersault.' } },
+            { id: 'arabian', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 190, name: 'Arabian', desc: { ca: 'Mig gir.', es: 'Medio giro.', en: 'Half twist into a frontflip.' } },
+            { id: 'full', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 230, name: 'Full', desc: { ca: '1 gir.', es: '1 giro.', en: 'Backflip with 360º twist.' } },
+            { id: 'dubfull', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 350, name: 'Dub/Doble Full', desc: { ca: '2 girs.', es: '2 giros.', en: 'Backflip with 720º twist.' } },
+            { id: 'tripfull', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 480, name: 'Triple/Trip Full', desc: { ca: '3 girs.', es: '3 giros.', en: 'Backflip with 1080º twist.' } },
+            { id: 'quadfull', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 600, name: 'Quad/Quadruble Full', desc: { ca: '4 girs.', es: '4 giros.', en: 'Backflip with 1440º twist.' } },
+            { id: 'layout', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 180, name: 'Layout', desc: { ca: 'Backflip estirat.', es: 'Backflip estirado.', en: 'Straight-body backflip.' } },
+            { id: 'pike', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 180, name: 'Pike', desc: { ca: 'Backflip carpat.', es: 'Backflip carpado.', en: 'Piked backflip.' } },
+            { id: 'gainer', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 200, name: 'Gainer', desc: { ca: 'Backflip mentre vas endavant.', es: 'Backflip mientras avanzas.', en: 'Backflip traveling forward.' } },
+            { id: 'cork', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 280, name: 'Cork', desc: { ca: 'Backflip 360º mentre xutes.', es: 'Backflip 360º pateando.', en: 'One-leg kicking backflip 360º.' } },
+            { id: 'cutado', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 200, name: 'Cutado', desc: { ca: 'Backflip mentre xutes.', es: 'Backflip mientras pateas.', en: 'Kicking backflip.' } },
+            { id: 'loser', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 290, name: 'Loser / Full invertit', desc: { ca: 'Backflip 360º mentre et desplaces endavant.', es: 'Backflip 360º mientras te desplazas adelante.', en: 'Forward-traveling full twist backflip.' } },
+            { id: 'dubback', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 450, name: 'Dub/Doble Backflip', desc: { ca: 'Doble mortal enrere.', es: 'Doble mortal atrás.', en: 'Double backward somersault.' } },
+            { id: 'kaboom', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Kaboom', desc: { ca: 'Caure d’esquenes i fer un backflip.', es: 'Caer de espaldas y hacer un backflip.', en: 'Back bounce straight into a backflip.' } },
+            { id: 'cody', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Cody', desc: { ca: 'Caure amb la panxa i fer un backflip.', es: 'Caer de barriga y hacer un backflip.', en: 'Stomach bounce into a backflip.' } },
+            { id: 'doyle', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 50, name: 'Doyle', desc: { ca: 'Es recolza una mà i el peu contrari sobre l’obstacle.', es: 'Se apoya una mano y el pie contrario sobre el obstáculo.', en: 'One hand and opposite foot on the obstacle.' } },
+            { id: 'pasavallas', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 60, name: 'Pasavallas', desc: { ca: 'Es passa l’obstacle de costat recolzant només una mà.', es: 'Se pasa el obstáculo de lado apoyando solo una mano.', en: 'Sideways vault on one hand.' } },
+            { id: 'lladre', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 80, name: 'Lladre', desc: { ca: 'Es salta de costat recolzant primer la mà més propera.', es: 'Se salta de lado apoyando primero la mano más cercana.', en: 'Lazy vault placing closest hand first.' } },
+            { id: 'gat', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 90, name: 'Gat', desc: { ca: 'Es salta recolzant les dues mans i passant les cames pel mig.', es: 'Se salta apoyando ambas manos y pasando las piernas entre los brazos.', en: 'Two-hand dive tucking legs through.' } },
+            { id: 'gat_llancat', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 140, name: 'Gat llançat', desc: { ca: 'Kong amb salt previ.', es: 'Kong con salto previo.', en: 'Dive Kong with extra air time.' } },
+            { id: 'doble_gat', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 160, name: 'Doble gat', desc: { ca: 'Dos Kongs seguits.', es: 'Dos Kongs seguidos.', en: 'Two consecutive Kongs.' } },
+            { id: 'rompe_munecas', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 100, name: 'Rompe muñecas', desc: { ca: 'Impuls amb mans al darrere.', es: 'Impulso con manos atrás.', en: 'Feet-first vault pushing with hands behind.' } },
+            { id: 'reverso', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 130, name: 'Reverso', desc: { ca: 'Gir de 360° d’esquena recolzant mans.', es: 'Giro de 360° de espaldas apoyando manos.', en: '360° backward spinning vault.' } },
+            { id: 'salt_precisio', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 60, name: 'Salt de precisió', desc: { ca: 'Saltar amb els peus junts i clavar l’aterratge.', es: 'Saltar con los pies juntos y clavar el aterrizaje.', en: 'Two-foot precision jump.' } },
+            { id: 'salt_longitud', cat: 'pkr_jumps', anim: 'jump', diff: 'inter', xp: 80, name: 'Salt de longitud', desc: { ca: 'Precisió arribant corrent.', es: 'Precisión llegando corriendo.', en: 'Running precision jump.' } },
+            { id: 'zancada', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 70, name: 'Zancada', desc: { ca: 'Alternar peus sense aturar-se.', es: 'Alternar pies sin parar.', en: 'Continuous alternating leaps.' } },
+            { id: 'fondo', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 50, name: 'Fondo', desc: { ca: 'Esmorteir caigudes amb puntes i genolls.', es: 'Amortiguar caídas con puntas y rodillas.', en: 'Drop absorbing impact on toes.' } },
+            { id: 'voltereta', cat: 'pkr_jumps', anim: 'frontflip', diff: 'basic', xp: 60, name: 'Voltereta', desc: { ca: 'Voltereta diagonal per dissipar energia.', es: 'Voltereta diagonal para disipar impacto.', en: 'Diagonal parkour roll.' } },
+            { id: 'tictac', cat: 'pkr_walls', anim: 'wall', diff: 'basic', xp: 70, name: 'Tic-Tac', desc: { ca: 'Xutar una paret en diagonal.', es: 'Patear una pared en diagonal.', en: 'Diagonal wall kick.' } },
+            { id: 'grimpeo', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 90, name: 'Grimpeo', desc: { ca: 'Pujar des d’una vora amb peu i braços.', es: 'Subir desde un borde con pie y brazos.', en: 'Pull up onto a ledge.' } },
+            { id: 'brac', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 95, name: 'Braç', desc: { ca: 'Saltar cap a una paret i agafar-se.', es: 'Saltar hacia una pared y agarrarse.', en: 'Cat leap onto a wall.' } },
+            { id: 'balanceig', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 85, name: 'Balanceig', desc: { ca: 'Balancejar-se en una barra.', es: 'Balancearse en una barra.', en: 'Bar swing.' } },
+            { id: 'underbar', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 100, name: 'Underbar', desc: { ca: 'Passar per sota d’una barra.', es: 'Pasar por debajo de una barra.', en: 'Swing underneath a bar.' } },
+            { id: 'swing_gain', cat: 'pkr_bars', anim: 'backflip', diff: 'adv', xp: 200, name: 'Swing Gain', desc: { ca: 'Balanceig que acaba en mortal enrere.', es: 'Balanceo que termina en mortal atrás.', en: 'Bar swing finishing with a backflip.' } }
+        ];
+
+        const DAILY_CHALLENGES = [
+            { id: 'c1', trick: 'Salt de precisió', xp: 80, label: { es: 'Clava 5 Saltos de precisión seguidos', ca: 'Clava 5 Salts de precisió seguits', en: 'Stick 5 Precision Jumps in a row' } },
+            { id: 'c2', trick: 'Voltereta', xp: 60, label: { es: 'Haz 3 Volteretas suaves tras un Fondo', ca: 'Fes 3 Volteretes suaus després d’un Fondo', en: 'Do 3 smooth Rolls after a Drop' } },
+            { id: 'c3', trick: 'Gat + Pasavallas', xp: 120, label: { es: 'Encadena Gat + Pasavallas en línea', ca: 'Encadena Gat + Pasavallas en línia', en: 'Chain Kong + Speed Vault in one line' } }
+        ];
+
+        // ============================================================
+        // 4. ESTADO GLOBAL, CUENTAS Y PERSISTENCIA
+        // ============================================================
+        let state = {
+            lang: 'es',
+            xp: 0,
+            streak: 1,
+            completedTricks: [],
+            completedChallenges: [],
+            customTricks: [],
+            videos: [],
+            currentTab: 'profile',
+            filterCat: 'all',
+            acroSub: 'all',
+            searchQuery: ''
+        };
+
+        let authMode = 'login';
+
+        function getAccounts() {
+            try { return JSON.parse(localStorage.getItem('apexflow_accounts') || '[]'); } catch (e) { return []; }
+        }
+        function saveAccounts(list) {
+            try { localStorage.setItem('apexflow_accounts', JSON.stringify(list)); } catch (e) {}
+        }
+        function getCurrentUser() {
+            try { return JSON.parse(localStorage.getItem('apexflow_user') || 'null'); } catch (e) { return null; }
+        }
+        function setCurrentUser(userObj) {
+            try {
+                if (userObj) localStorage.setItem('apexflow_user', JSON.stringify(userObj));
+                else localStorage.removeItem('apexflow_user');
+            } catch (e) {}
+        }
+
+        function openAuthModal(mode = 'login') {
+            setAuthMode(mode);
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-modal').classList.replace('hidden', 'flex');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.replace('flex', 'hidden');
+        }
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isReg = mode === 'register';
+            document.getElementById('auth-modal-title').textContent = isReg ? 'Crear cuenta' : 'Iniciar sesión';
+            document.getElementById('auth-username-wrap').classList.toggle('hidden', !isReg);
+            document.getElementById('auth-username').required = isReg;
+            document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrarse' : 'Entrar';
+            const tabLogin = document.getElementById('tab-auth-login');
+            const tabReg = document.getElementById('tab-auth-register');
+            if (isReg) {
+                tabReg.className = 'rounded-xl py-2 text-xs font-black bg-electric text-obsidian';
+                tabLogin.className = 'rounded-xl py-2 text-xs font-black bg-steel text-zinc-300 border border-white/10';
+            } else {
+                tabLogin.className = 'rounded-xl py-2 text-xs font-black bg-electric text-obsidian';
+                tabReg.className = 'rounded-xl py-2 text-xs font-black bg-steel text-zinc-300 border border-white/10';
+            }
+        }
+
+        function submitAuthForm(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const usernameInput = document.getElementById('auth-username').value.trim();
+            const errEl = document.getElementById('auth-error');
+            const accounts = getAccounts();
+
+            if (authMode === 'register') {
+                if (!usernameInput) {
+                    errEl.textContent = 'Escribe un nombre de atleta.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (accounts.some(a => a.email === email)) {
+                    errEl.textContent = 'Ese correo ya está registrado. Inicia sesión.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                const newAccount = { username: usernameInput, email, password };
+                accounts.push(newAccount);
+                saveAccounts(accounts);
+                setCurrentUser({ username: newAccount.username, email: newAccount.email });
+                closeAuthModal();
+                showToast(`¡Cuenta creada! Hola ${newAccount.username}`, '🔥');
+                syncAuthHeader();
+                syncXPToCloud();
+                render();
+                return;
+            }
+
+            const found = accounts.find(a => a.email === email && a.password === password);
+            if (!found) {
+                const existing = getCurrentUser();
+                if (existing && existing.email === email) {
+                    setCurrentUser(existing);
+                } else {
+                    errEl.textContent = 'Correo o contraseña incorrectos. Si no tienes cuenta, pulsa Registrarse.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            } else {
+                setCurrentUser({ username: found.username, email: found.email });
+            }
+            closeAuthModal();
+            const active = getCurrentUser();
+            showToast(`Sesión iniciada: ${active.username}`, '⚡');
+            syncAuthHeader();
+            syncXPToCloud();
+            render();
+        }
+
+        function logoutAccount() {
+            setCurrentUser(null);
+            showToast('Sesión cerrada', '👋');
+            syncAuthHeader();
+            render();
+        }
+
+        function syncAuthHeader() {
+            const authBtn = document.getElementById('header-auth-btn');
+            const logoutBtn = document.getElementById('header-logout-btn');
+            const user = getCurrentUser();
+            if (!authBtn || !logoutBtn) return;
+            if (user && user.username) {
+                authBtn.textContent = user.username;
+                authBtn.onclick = () => switchTab('profile');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                authBtn.textContent = 'Entrar';
+                authBtn.onclick = () => openAuthModal('login');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('apex_flow_state_v2');
+                if (saved) state = { ...state, ...JSON.parse(saved) };
+            } catch (e) {}
+        }
+        function saveState() {
+            try { localStorage.setItem('apex_flow_state_v2', JSON.stringify(state)); } catch (e) {}
+        }
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+        }
+        function getAllTricks() { return [...DEFAULT_TRICKS, ...state.customTricks]; }
+        function getCurrentRank(xp = state.xp) {
+            let current = RANKS[0];
+            for (const r of RANKS) { if (xp >= r.minXP) current = r; }
+            return current;
+        }
+        function getNextRank(xp = state.xp) {
+            for (const r of RANKS) { if (xp < r.minXP) return r; }
+            return null;
+        }
+
+        function showToast(text, icon = '⚡') {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            el.classList.remove('opacity-0', 'translate-y-[-10px]');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-[-10px]');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        function updateStaticLabels() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key);
+            });
+            document.getElementById('header-subtitle').textContent = t('header_sub');
+            document.getElementById('header-xp').textContent = `${state.xp} XP`;
+            syncAuthHeader();
+        }
+
+        function switchTab(tab) {
+            state.currentTab = tab;
+            saveState();
+            render();
+        }
+
+        function setLanguage(lang) {
+            state.lang = lang;
+            saveState();
+            render();
+        }
+
+        // ============================================================
+        // 5. VISTAS PRINCIPALES
+        // ============================================================
+        function render() {
+            updateStaticLabels();
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-electric', 'bg-electric/10');
+                btn.classList.add('text-zinc-400');
+            });
+            const activeBtn = document.getElementById(`nav-${state.currentTab}`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-electric', 'bg-electric/10');
+                activeBtn.classList.remove('text-zinc-400');
+            }
+
+            const main = document.getElementById('main-content');
+            if (state.currentTab === 'profile') main.innerHTML = renderProfileView();
+            else if (state.currentTab === 'tricks') main.innerHTML = renderTricksView();
+            else if (state.currentTab === 'feed') main.innerHTML = renderFeedView();
+            else if (state.currentTab === 'challenges') main.innerHTML = renderChallengesView();
+            else if (state.currentTab === 'ranking') main.innerHTML = renderRankingView();
+        }
+
+        function renderProfileView() {
+            const rank = getCurrentRank();
+            const next = getNextRank();
+            const user = getCurrentUser();
+            const pct = next ? Math.min(100, Math.round(((state.xp - rank.minXP) / (next.minXP - rank.minXP)) * 100)) : 100;
+
+            return `
+            <section class="space-y-4">
+                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-carbon via-steel/80 to-obsidian p-5 text-center shadow-2xl">
+                    <div class="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 h-40 w-40 rounded-full blur-3xl animate-aura" style="background:${rank.glow}"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="mb-2">${getRankBadgeSVG(rank, 84)}</div>
+                        <span class="rounded-full border px-3 py-0.5 text-[10px] font-black uppercase tracking-widest" style="border-color:${rank.color}; color:${rank.color}; background:${rank.glow.replace('0.','0.1')}">
+                            ${rank.name[state.lang] || rank.name.es}
+                        </span>
+                        <h2 class="mt-2 font-display text-2xl font-black text-white">${user ? user.username : 'Invitado'} · ${state.xp} <span class="text-sm text-zinc-400">XP</span></h2>
+                        <p class="mt-1 text-[11px] text-zinc-400">${user ? user.email : 'Inicia sesión o regístrate para guardar tu cuenta'}</p>
+
+                        <div class="mt-4 flex gap-2">
+                            ${user ? `
+                                <button onclick="logoutAccount()" class="rounded-xl border border-ferrari/40 bg-ferrari/15 px-4 py-2 text-xs font-bold text-ferrari hover:bg-ferrari/25 transition">Cerrar sesión</button>
+                            ` : `
+                                <button onclick="openAuthModal('login')" class="rounded-xl bg-electric px-4 py-2 text-xs font-black text-obsidian hover:brightness-110 transition">Iniciar sesión</button>
+                                <button onclick="openAuthModal('register')" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition">Registrarse</button>
+                            `}
+                        </div>
+
+                        <div class="mt-4 w-full">
+                            <div class="mb-1 flex justify-between text-[11px] font-semibold text-zinc-400">
+                                <span>${rank.name[state.lang]}</span>
+                                <span>${next ? `${next.minXP} XP` : 'MAX'}</span>
+                            </div>
+                            <div class="h-2.5 w-full overflow-hidden rounded-full bg-black/50 p-0.5">
+                                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, ${rank.color}, #00D2FF)"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="openRanksModal()" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition">
+                                ${t('view_ranks')}
+                            </button>
+                            ${!isStandalone() ? `
+                            <button onclick="triggerInstall()" class="rounded-xl border border-electric/40 bg-electric/15 px-4 py-2 text-xs font-bold text-electric hover:bg-electric/25 transition">
+                                ⬇ ${t('install_title')}
+                            </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-electric">${state.completedTricks.length}</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('completed')}</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-ferrari">${state.streak}d</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('streak')}</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-white">${state.xp}</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('xp_total')}</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-carbon p-4">
+                    <p class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">${t('language')}</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setLanguage('ca')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'ca' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">Català</button>
+                        <button onclick="setLanguage('es')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'es' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">Español</button>
+                        <button onclick="setLanguage('en')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'en' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">English</button>
+                    </div>
+                </div>
+
+                <a href="https://www.instagram.com/joanPKR/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl border border-pink-500/30 bg-gradient-to-r from-purple-900/40 via-pink-900/30 to-orange-900/30 p-4 shadow-lg hover:brightness-110 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+                        </div>
+                        <div>
+                            <p class="font-display text-sm font-black text-white">${t('follow_ig')}</p>
+                            <p class="text-[11px] text-zinc-300">@joanPKR · ${t('ig_sub')}</p>
+                        </div>
+                    </div>
+                    <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+
+                <div class="text-center pt-1">
+                    <a href="privacidad.html" class="text-[11px] text-zinc-400 underline hover:text-electric">Política de Privacidad</a>
+                </div>
+            </section>`;
+        }
+
+        function renderTricksView() {
+            const tricks = getAllTricks().filter(tr => {
+                if (state.filterCat === 'acro' && !tr.cat.startsWith('acro_')) return false;
+                if (state.filterCat === 'acro' && state.acroSub !== 'all' && tr.cat !== state.acroSub) return false;
+                if (state.filterCat !== 'all' && state.filterCat !== 'acro' && tr.cat !== state.filterCat) return false;
+                if (state.searchQuery.trim()) {
+                    const q = state.searchQuery.toLowerCase();
+                    const d = (tr.desc[state.lang] || tr.desc.es || tr.desc).toString().toLowerCase();
+                    if (!tr.name.toLowerCase().includes(q) && !d.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const diffColor = {
+                basic: 'text-emerald-400 bg-emerald-500/10',
+                inter: 'text-sky-400 bg-sky-500/10',
+                adv: 'text-amber-400 bg-amber-500/10',
+                elite: 'text-purple-400 bg-purple-500/10',
+                legend: 'text-ferrari bg-ferrari/10'
+            };
+
+            return `
+            <section class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <input value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" type="text" placeholder="${t('search_placeholder')}" class="w-full rounded-xl border border-white/10 bg-carbon pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                        <svg class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    </div>
+                    <button onclick="openAddTrickModal()" class="flex h-10 w-10 items-center justify-center rounded-xl bg-electric text-obsidian font-black text-xl shadow-lg shadow-electric/20">+</button>
+                </div>
+
+                <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                    ${['all','acro','pkr_vaults','pkr_jumps','pkr_walls','pkr_bars'].map(c => {
+                        const labels = { all: t('all'), acro: t('acro'), pkr_vaults: t('vaults'), pkr_jumps: t('jumps'), pkr_walls: t('walls'), pkr_bars: t('bars') };
+                        const active = state.filterCat === c;
+                        return `<button onclick="state.filterCat='${c}'; render();" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition ${active ? 'bg-electric text-obsidian' : 'bg-steel text-zinc-300 border border-white/10'}">${labels[c]}</button>`;
+                    }).join('')}
+                </div>
+
+                ${state.filterCat === 'acro' ? `
+                <div class="flex gap-1.5">
+                    <button onclick="state.acroSub='all'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='all'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('all')}</button>
+                    <button onclick="state.acroSub='acro_front'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='acro_front'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('front_twist')}</button>
+                    <button onclick="state.acroSub='acro_back'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='acro_back'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('back_cork')}</button>
+                </div>` : ''}
+
+                <div class="space-y-2.5">
+                    ${tricks.map(tr => {
+                        const done = state.completedTricks.includes(tr.id);
+                        const descText = typeof tr.desc === 'object' ? (tr.desc[state.lang] || tr.desc.es) : tr.desc;
+                        return `
+                        <div class="flex items-start justify-between gap-2 rounded-2xl border ${done ? 'border-electric/40 bg-electric/5' : 'border-white/10 bg-carbon'} p-3.5 transition">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-display text-sm font-black text-white">${tr.name}</h3>
+                                    <span class="rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase ${diffColor[tr.diff] || diffColor.basic}">${t('diff_' + tr.diff)}</span>
+                                    <span class="text-[11px] font-black text-electric">+${tr.xp} XP</span>
+                                </div>
+                                <p class="mt-1 text-xs leading-relaxed text-zinc-400">${descText}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openInfoModal('${tr.id}')" title="Info 3D" class="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-steel text-xs font-black text-electric hover:bg-electric/15">i</button>
+                                <button onclick="toggleTrick('${tr.id}')" class="rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${done ? 'bg-electric text-obsidian' : 'bg-steel text-white border border-white/10'}">
+                                    ${done ? '✓' : t('mark')}
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </section>`;
+        }
+
+        function renderFeedView() {
+            return `
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display text-lg font-black text-white">${t('feed_title')}</h2>
+                        <p class="text-xs text-zinc-400">${t('feed_sub')}</p>
+                    </div>
+                    <button onclick="openVideoModal()" class="rounded-xl bg-gradient-to-r from-ferrari to-orange-600 px-3.5 py-2 text-xs font-black text-white shadow-lg shadow-ferrari/20">${t('post_btn')}</button>
+                </div>
+
+                ${state.videos.length === 0 ? `
+                <div class="rounded-3xl border border-dashed border-white/15 bg-carbon/50 p-10 text-center">
+                    <p class="text-3xl mb-2">🎥</p>
+                    <p class="text-xs text-zinc-400">${t('empty_feed')}</p>
+                </div>` : `
+                <div class="space-y-4">
+                    ${state.videos.map((v, idx) => `
+                    <article class="overflow-hidden rounded-3xl border border-white/10 bg-carbon shadow-xl">
+                        <div class="flex items-center justify-between px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-electric/20 text-[10px] font-black text-electric">${t('you')}</div>
+                                <span class="text-xs font-bold text-white">${v.caption}</span>
+                            </div>
+                            <span class="text-[10px] text-zinc-500">${v.date}</span>
+                        </div>
+                        <div class="bg-black">
+                            <video src="${v.src}" controls playsinline class="max-h-80 w-full object-cover"></video>
+                        </div>
+                        <div class="flex items-center gap-4 px-4 py-3 border-t border-white/5">
+                            <button onclick="likeVideo(${idx})" class="flex items-center gap-1.5 text-xs font-bold ${v.liked ? 'text-ferrari' : 'text-zinc-300'}">
+                                <span>${v.liked ? '❤️' : '🤍'}</span> <span>${v.likes}</span>
+                            </button>
+                            <button onclick="shareVideo(${idx})" class="flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-electric">
+                                <span>🔗</span> <span>Share</span>
+                            </button>
+                        </div>
+                        <div class="px-4 pb-3 space-y-2">
+                            ${(v.comments || []).map(c => `<p class="text-xs text-zinc-300"><strong class="text-electric">${t('you')}:</strong> ${c}</p>`).join('')}
+                            <form onsubmit="addComment(event, ${idx})" class="flex gap-2">
+                                <input name="comment" required type="text" placeholder="${t('comment_ph')}" class="flex-1 rounded-xl border border-white/10 bg-steel px-3 py-1.5 text-xs text-white outline-none focus:border-electric">
+                                <button type="submit" class="rounded-xl bg-electric px-3 py-1.5 text-[11px] font-black text-obsidian">${t('send')}</button>
+                            </form>
+                        </div>
+                    </article>`).join('')}
+                </div>`}
+            </section>`;
+        }
+
+        function renderChallengesView() {
+            return `
+            <section class="space-y-4">
+                <div>
+                    <h2 class="font-display text-lg font-black text-white">${t('challenges_title')}</h2>
+                    <p class="text-xs text-zinc-400">${t('challenges_sub')}</p>
+                </div>
+                <div class="space-y-3">
+                    ${DAILY_CHALLENGES.map(ch => {
+                        const done = state.completedChallenges.includes(ch.id);
+                        return `
+                        <div class="flex items-center justify-between gap-3 rounded-2xl border ${done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-white/10 bg-carbon'} p-4">
+                            <div>
+                                <p class="font-display text-sm font-black text-white">${ch.trick}</p>
+                                <p class="text-xs text-zinc-400">${ch.label[state.lang] || ch.label.es}</p>
+                                <span class="mt-1 inline-block text-[11px] font-black text-electric">+${ch.xp} XP</span>
+                            </div>
+                            <button onclick="toggleChallenge('${ch.id}')" class="rounded-xl px-3 py-2 text-xs font-black ${done ? 'bg-emerald-500 text-obsidian' : 'bg-steel text-white border border-white/10'}">
+                                ${done ? t('done') : t('mark')}
+                            </button>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </section>`;
+        }
+
+        function renderRankingView() {
+            const rank = getCurrentRank();
+            const user = getCurrentUser();
+            const list = onlineRanking.length ? onlineRanking : [{
+                id: 'local',
+                username: user ? user.username : t('you'),
+                xp: state.xp,
+                rankId: rank.id
+            }];
+
+            return `
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display text-lg font-black text-white">${t('ranking_title')}</h2>
+                        <p class="text-xs text-zinc-400">${rankingStatus}</p>
+                    </div>
+                    <button onclick="syncXPToCloud(); showToast('Sincronizado', '☁️');" class="rounded-xl border border-electric/40 bg-electric/15 px-3 py-1.5 text-[11px] font-black text-electric">Sync</button>
+                </div>
+                <div class="space-y-2.5">
+                    ${list.map((row, i) => {
+                        const r = RANKS.find(x => x.id === row.rankId) || getCurrentRank(row.xp || 0);
+                        const isMe = user ? row.username === user.username : i === 0;
+                        return `
+                        <div class="flex items-center justify-between rounded-2xl border ${isMe ? 'border-electric/40 bg-electric/10' : 'border-white/10 bg-carbon'} p-4 shadow-lg">
+                            <div class="flex items-center gap-3">
+                                <span class="font-display text-lg font-black text-electric">#${i + 1}</span>
+                                ${getRankBadgeSVG(r, 40)}
+                                <div>
+                                    <p class="font-display text-sm font-black text-white">${row.username}</p>
+                                    <p class="text-[11px] font-bold" style="color:${r.color}">${r.name[state.lang] || r.name.es}</p>
+                                </div>
+                            </div>
+                            <span class="font-display text-sm font-black text-white">${row.xp || 0} XP</span>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </section>`;
+        }
+
+        // ============================================================
+        // 6. ACCIONES (XP, TRUCOS, VÍDEOS, MODALES)
+        // ============================================================
+        function addXP(amount) {
+            const oldRank = getCurrentRank();
+            state.xp = Math.max(0, state.xp + amount);
+            const newRank = getCurrentRank();
+            if (newRank.id !== oldRank.id && amount > 0) {
+                showToast(`${t('rank_up')} ${newRank.name[state.lang]}`, '🏆');
+            } else {
+                showToast(`${amount >= 0 ? '+' : ''}${amount} XP`, amount >= 0 ? '⚡' : '↩️');
+            }
+            saveState();
+            syncXPToCloud();
+            render();
+        }
+
+        function toggleTrick(id) {
+            const tr = getAllTricks().find(x => x.id === id);
+            if (!tr) return;
+            const idx = state.completedTricks.indexOf(id);
+            if (idx === -1) { state.completedTricks.push(id); addXP(tr.xp); }
+            else { state.completedTricks.splice(idx, 1); addXP(-tr.xp); }
+        }
+
+        function toggleChallenge(id) {
+            const ch = DAILY_CHALLENGES.find(x => x.id === id);
+            if (!ch) return;
+            const idx = state.completedChallenges.indexOf(id);
+            if (idx === -1) { state.completedChallenges.push(id); addXP(ch.xp); }
+            else { state.completedChallenges.splice(idx, 1); addXP(-ch.xp); }
+        }
+
+        function openAddTrickModal() { document.getElementById('add-trick-modal').classList.replace('hidden', 'flex'); }
+        function closeAddTrickModal() { document.getElementById('add-trick-modal').classList.replace('flex', 'hidden'); }
+
+        function submitCustomTrick(e) {
+            e.preventDefault();
+            const name = document.getElementById('custom-name').value.trim();
+            const cat = document.getElementById('custom-cat').value;
+            const desc = document.getElementById('custom-desc').value.trim();
+            const diff = document.getElementById('custom-diff').value;
+            const xp = parseInt(document.getElementById('custom-xp').value, 10) || 100;
+            const anim = cat.startsWith('acro_front') ? 'frontflip' : cat.startsWith('acro_back') ? 'backflip' : cat === 'pkr_vaults' ? 'vault' : cat === 'pkr_walls' ? 'wall' : cat === 'pkr_bars' ? 'bar' : 'jump';
+            state.customTricks.push({ id: 'custom_' + Date.now(), name, cat, anim, diff, xp, desc: { es: desc, ca: desc, en: desc } });
+            saveState();
+            e.target.reset();
+            closeAddTrickModal();
+            showToast(`+ ${name}`, '✨');
+            render();
+        }
+
+        function openRanksModal() {
+            const list = document.getElementById('ranks-list');
+            list.innerHTML = RANKS.map(r => `
+                <div class="flex items-center justify-between rounded-2xl border border-white/10 bg-steel/60 p-3">
+                    <div class="flex items-center gap-3">
+                        ${getRankBadgeSVG(r, 42)}
+                        <div>
+                            <p class="font-display text-sm font-black" style="color:${r.color}">${r.name[state.lang]}</p>
+                            <p class="text-[11px] text-zinc-400">${r.minXP}+ XP</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+            document.getElementById('ranks-modal').classList.replace('hidden', 'flex');
+        }
+        function closeRanksModal() { document.getElementById('ranks-modal').classList.replace('flex', 'hidden'); }
+
+        function openVideoModal() { document.getElementById('add-video-modal').classList.replace('hidden', 'flex'); }
+        function closeVideoModal() { document.getElementById('add-video-modal').classList.replace('flex', 'hidden'); }
+
+        function submitVideoPost(e) {
+            e.preventDefault();
+            const caption = document.getElementById('video-caption').value.trim();
+            const fileInput = document.getElementById('video-file');
+            const urlInput = document.getElementById('video-url').value.trim();
+            let src = urlInput;
+            if (fileInput.files && fileInput.files[0]) src = URL.createObjectURL(fileInput.files[0]);
+            if (!src) return;
+            state.videos.unshift({ caption, src, likes: 0, liked: false, comments: [], date: new Date().toLocaleDateString() });
+            e.target.reset();
+            closeVideoModal();
+            render();
+        }
+
+        function likeVideo(idx) {
+            const v = state.videos[idx];
+            v.liked = !v.liked;
+            v.likes += v.liked ? 1 : -1;
+            render();
+        }
+        function addComment(e, idx) {
+            e.preventDefault();
+            const val = e.target.comment.value.trim();
+            if (!val) return;
+            state.videos[idx].comments.push(val);
+            e.target.reset();
+            render();
+        }
+        function shareVideo(idx) {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(t('shared'), '🔗');
+        }
+
+        // ============================================================
+        // 7. MOTOR DE ANIMACIÓN 3D (THREE.JS)
+        // ============================================================
+        let threeRAF = null;
+        let threeRenderer = null;
+
+        function openInfoModal(trickId) {
+            const tr = getAllTricks().find(x => x.id === trickId);
+            if (!tr) return;
+            document.getElementById('info-title').textContent = tr.name;
+            document.getElementById('info-cat-badge').textContent = tr.cat.replace('_', ' ');
+            document.getElementById('info-desc').textContent = typeof tr.desc === 'object' ? (tr.desc[state.lang] || tr.desc.es) : tr.desc;
+            document.getElementById('info-diff').textContent = t('diff_' + tr.diff);
+            document.getElementById('info-xp').textContent = `+${tr.xp} XP`;
+            document.getElementById('info-modal').classList.replace('hidden', 'flex');
+            setTimeout(() => init3DScene(tr.anim || 'frontflip', tr.id), 50);
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.replace('flex', 'hidden');
+            if (threeRAF) { cancelAnimationFrame(threeRAF); threeRAF = null; }
+            if (threeRenderer) { threeRenderer.dispose(); threeRenderer = null; }
+        }
+
+        function init3DScene(animType, trickId = '') {
+            const container = document.getElementById('three-container');
+            if (!container || typeof THREE === 'undefined') return;
+            container.querySelectorAll('canvas').forEach(el => el.remove());
+
+            const w = container.clientWidth || 300;
+            const h = container.clientHeight || 224;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(0, 1.35, 6.4);
+            camera.lookAt(0, 1.15, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+            threeRenderer = renderer;
+
+            scene.add(new THREE.AmbientLight(0xd8dee9, 0.65));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            keyLight.position.set(3.5, 6, 4.5);
+            scene.add(keyLight);
+            const rimBlue = new THREE.DirectionalLight(0x00D2FF, 0.55);
+            rimBlue.position.set(-4, 3, -3);
+            scene.add(rimBlue);
+            const fillLight = new THREE.DirectionalLight(0x94A3B8, 0.45);
+            fillLight.position.set(2, -1, -3);
+            scene.add(fillLight);
+
+            const grid = new THREE.GridHelper(6, 12, 0x00D2FF, 0x222230);
+            scene.add(grid);
+
+            const trailPoints = [];
+            const trailGeo = new THREE.BufferGeometry();
+            const trailMat = new THREE.LineBasicMaterial({ color: 0x00D2FF, transparent: true, opacity: 0.65 });
+            const trailLine = new THREE.Line(trailGeo, trailMat);
+            scene.add(trailLine);
+
+            const matClay = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55, metalness: 0.08 });
+            const matShorts = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, metalness: 0.1 });
+
+            const rootGroup = new THREE.Group();
+            const bodyGroup = new THREE.Group();
+            bodyGroup.position.y = -0.95;
+
+            const torsoPivot = new THREE.Group();
+            torsoPivot.position.set(0, 0.96, 0);
+            bodyGroup.add(torsoPivot);
+
+            const abs = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.138, 0.25, 20), matClay);
+            abs.scale.set(1.02, 1, 0.72);
+            abs.position.set(0, 0.11, 0);
+            torsoPivot.add(abs);
+
+            const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.155, 0.34, 24), matClay);
+            chest.scale.set(1.08, 1, 0.68);
+            chest.position.set(0, 0.39, 0);
+            torsoPivot.add(chest);
+
+            const headPivot = new THREE.Group();
+            headPivot.position.set(0, 0.58, -0.01);
+            torsoPivot.add(headPivot);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 24), matClay);
+            head.scale.set(0.88, 1.12, 0.96);
+            head.position.set(0, 0.24, 0.01);
+            headPivot.add(head);
+
+            const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.158, 0.18, 20), matShorts);
+            pelvis.scale.set(1.08, 1, 0.78);
+            pelvis.position.set(0, 0.89, 0);
+            bodyGroup.add(pelvis);
+
+            function createLimb(topR, botR, len, mat) {
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, len, 16), mat);
+                mesh.position.y = -len / 2;
+                return mesh;
+            }
+
+            function buildArm(side) {
+                const armPivot = new THREE.Group();
+                armPivot.position.set(side * 0.255, 0.50, 0);
+                armPivot.add(createLimb(0.068, 0.056, 0.30, matClay));
+                const elbowPivot = new THREE.Group();
+                elbowPivot.position.set(0, -0.30, 0);
+                elbowPivot.add(createLimb(0.054, 0.036, 0.28, matClay));
+                const wristPivot = new THREE.Group();
+                wristPivot.position.set(0, -0.28, 0);
+                elbowPivot.add(wristPivot);
+                armPivot.add(elbowPivot);
+                return { armPivot, elbowPivot, wristPivot };
+            }
+            const leftArm = buildArm(-1);
+            const rightArm = buildArm(1);
+            torsoPivot.add(leftArm.armPivot, rightArm.armPivot);
+
+            function buildLeg(side) {
+                const hipPivot = new THREE.Group();
+                hipPivot.position.set(side * 0.105, 0.84, 0);
+                hipPivot.add(createLimb(0.098, 0.068, 0.42, matClay));
+                const kneePivot = new THREE.Group();
+                kneePivot.position.set(0, -0.42, 0);
+                kneePivot.add(createLimb(0.066, 0.040, 0.40, matClay));
+                const anklePivot = new THREE.Group();
+                anklePivot.position.set(0, -0.40, 0);
+                kneePivot.add(anklePivot);
+                hipPivot.add(kneePivot);
+                return { hipPivot, kneePivot, anklePivot };
+            }
+            const leftLeg = buildLeg(-1);
+            const rightLeg = buildLeg(1);
+            bodyGroup.add(leftLeg.hipPivot, rightLeg.hipPivot);
+
+            rootGroup.add(bodyGroup);
+            scene.add(rootGroup);
+
+            let dragging = false, prevX = 0, rotY = 0.65;
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', e => { dragging = true; prevX = e.clientX; });
+            window.addEventListener('pointerup', () => dragging = false);
+            dom.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                rotY += (e.clientX - prevX) * 0.015;
+                prevX = e.clientX;
+            });
+
+            let tClock = 0;
+            function animate() {
+                threeRAF = requestAnimationFrame(animate);
+                tClock += 0.016;
+                const u = (tClock % 3.2) / 3.2;
+                const arc = Math.sin(u * Math.PI);
+                rootGroup.rotation.set(0, rotY, 0);
+                rootGroup.position.set(0, 0.95 + arc * 1.1, 0);
+                if (animType === 'frontflip') rootGroup.rotation.x = u * Math.PI * 2;
+                else if (animType === 'backflip') rootGroup.rotation.x = -u * Math.PI * 2;
+                else rootGroup.rotation.z = Math.sin(u * Math.PI) * 0.6;
+
+                if (trailPoints.length === 0 || trailPoints[trailPoints.length - 1].distanceTo(rootGroup.position) > 0.05) {
+                    trailPoints.push(rootGroup.position.clone());
+                    if (trailPoints.length > 80) trailPoints.shift();
+                    trailGeo.setFromPoints(trailPoints);
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        function bootApp() {
+            loadState();
+            render();
+            try {
+                initOnlineRanking();
+                setTimeout(() => { syncXPToCloud(); }, 800);
+            } catch (e) {
+                console.warn('Boot Firebase error:', e);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+    </script>
+</body>
+</html>
