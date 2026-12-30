@@ -110,6 +110,12 @@
                 <button id="install-btn" onclick="triggerInstall()" class="hidden items-center gap-1 rounded-full bg-electric/15 border border-electric/40 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-electric hover:bg-electric/25 transition">
                     <span>⬇</span><span data-i18n="install_short">App</span>
                 </button>
+                <button id="header-auth-btn" onclick="openAuthModal('login')" class="rounded-full bg-electric/15 border border-electric/40 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-electric hover:bg-electric/25 transition">
+                    Entrar
+                </button>
+                <button id="header-logout-btn" onclick="logoutAccount()" class="hidden rounded-full bg-steel/90 border border-white/10 px-2 py-1 text-[10px] font-bold text-zinc-400 hover:text-ferrari transition">
+                    Salir
+                </button>
                 <div class="flex items-center gap-1.5 rounded-full bg-steel/90 px-3 py-1.5 border border-white/10">
                     <span class="h-2 w-2 rounded-full bg-electric animate-pulse"></span>
                     <span id="header-xp" class="font-display text-xs font-bold text-white">0 XP</span>
@@ -151,6 +157,50 @@
             <div class="flex items-center gap-2 rounded-2xl border border-electric/40 bg-carbon/95 px-4 py-2.5 text-xs font-bold text-white shadow-xl shadow-electric/20 backdrop-blur-md">
                 <span id="toast-icon">⚡</span>
                 <span id="toast-text">XP +100</span>
+            </div>
+        </div>
+
+        <!-- Modal de Registro / Inicio de Sesión -->
+        <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 id="auth-modal-title" class="font-display text-lg font-black text-white">Iniciar sesión</h3>
+                        <p class="text-[11px] text-zinc-400">APEX FLOW · Cuenta de atleta</p>
+                    </div>
+                    <button onclick="closeAuthModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" class="rounded-xl py-2 text-xs font-black bg-electric text-obsidian">Iniciar sesión</button>
+                    <button type="button" id="tab-auth-register" onclick="setAuthMode('register')" class="rounded-xl py-2 text-xs font-black bg-steel text-zinc-300 border border-white/10">Registrarse</button>
+                </div>
+
+                <form id="auth-form" onsubmit="submitAuthForm(event)" class="space-y-3">
+                    <div id="auth-username-wrap" class="hidden">
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400">Nombre de atleta</label>
+                        <input id="auth-username" type="text" placeholder="Ej: JoanPKR" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400">Correo electrónico</label>
+                        <input id="auth-email" required type="email" placeholder="tu@correo.com" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400">Contraseña</label>
+                        <input id="auth-password" required minlength="6" type="password" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <p id="auth-error" class="hidden text-xs font-semibold text-ferrari"></p>
+                    <button id="auth-submit-btn" type="submit" class="mt-2 w-full rounded-xl bg-gradient-to-r from-electric to-blue-600 py-3 font-display text-sm font-black uppercase tracking-wider text-obsidian shadow-lg shadow-electric/25">
+                        Entrar
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400">
+                    <a href="privacidad.html" class="underline hover:text-electric">Política de Privacidad</a>
+                    <a href="login.html" class="underline hover:text-electric">Página completa</a>
+                </div>
             </div>
         </div>
 
@@ -486,7 +536,6 @@
             { id: 'webster', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 190, name: 'Webster', desc: { ca: 'Frontflip xutant enrere.', es: 'Frontflip pateando hacia atrás.', en: 'One-leg frontflip kicking back.' } },
             { id: 'atwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'A twist', desc: { ca: 'Aerial amb gir horitzontal.', es: 'Aerial con giro horizontal.', en: 'Aerial twisting flip.' } },
             { id: 'btwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'B twist', desc: { ca: 'Butterfly kick amb 360º.', es: 'Butterfly kick con giro 360º.', en: 'Butterfly kick with a 360 twist.' } },
-
             { id: 'backflip', cat: 'acro_back', anim: 'backflip', diff: 'inter', xp: 120, name: 'Backflip', desc: { ca: 'Mortal cap enrere.', es: 'Mortal hacia atrás.', en: 'Backward somersault.' } },
             { id: 'arabian', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 190, name: 'Arabian', desc: { ca: 'Mig gir.', es: 'Medio giro.', en: 'Half twist into a frontflip.' } },
             { id: 'full', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 230, name: 'Full', desc: { ca: '1 gir.', es: '1 giro.', en: 'Backflip with 360º twist.' } },
@@ -502,7 +551,6 @@
             { id: 'dubback', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 450, name: 'Dub/Doble Backflip', desc: { ca: 'Doble mortal enrere.', es: 'Doble mortal atrás.', en: 'Double backward somersault.' } },
             { id: 'kaboom', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Kaboom', desc: { ca: 'Caure d’esquenes i fer un backflip.', es: 'Caer de espaldas y hacer un backflip.', en: 'Back bounce straight into a backflip.' } },
             { id: 'cody', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Cody', desc: { ca: 'Caure amb la panxa i fer un backflip.', es: 'Caer de barriga y hacer un backflip.', en: 'Stomach bounce into a backflip.' } },
-
             { id: 'doyle', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 50, name: 'Doyle', desc: { ca: 'Es recolza una mà i el peu contrari sobre l’obstacle mentre l’altra cama passa pel mig.', es: 'Se apoya una mano y el pie contrario sobre el obstáculo mientras la otra pierna pasa por el medio.', en: 'One hand and opposite foot on the obstacle while the other leg passes through.' } },
             { id: 'pasavallas', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 60, name: 'Pasavallas', desc: { ca: 'Es passa l’obstacle de costat amb el cos gairebé horitzontal, recolzant només una mà.', es: 'Se pasa el obstáculo de lado con el cuerpo casi horizontal, apoyando solo una mano.', en: 'Sideways vault keeping the body nearly horizontal on one hand.' } },
             { id: 'lladre', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 80, name: 'Lladre', desc: { ca: 'Es salta de costat recolzant primer la mà més propera a l’obstacle, es passen les cames i es recolza l’altra mà per sortir.', es: 'Se salta de lado apoyando primero la mano más cercana, se pasan las piernas y se apoya la otra mano para salir.', en: 'Lazy vault placing the closest hand first, swinging legs over, then pushing off with the other hand.' } },
@@ -511,17 +559,14 @@
             { id: 'doble_gat', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 160, name: 'Doble gat', desc: { ca: 'Fer dos Kongs seguits sobre un obstacle molt llarg.', es: 'Hacer dos Kongs seguidos sobre un obstáculo muy largo.', en: 'Two consecutive Kongs across a long obstacle.' } },
             { id: 'rompe_munecas', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 100, name: 'Rompe muñecas', desc: { ca: 'Es salta l’obstacle amb els peus per davant i es recolzen les mans al darrere en l’últim moment per impulsar-se.', es: 'Se salta el obstáculo con los pies por delante y se apoyan las manos atrás en el último momento para impulsarse.', en: 'Feet-first vault pushing off with hands behind the body at the last moment.' } },
             { id: 'reverso', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 130, name: 'Reverso', desc: { ca: 'Es passa l’obstacle fent un gir de 360° d’esquena recolzant les mans.', es: 'Se pasa el obstáculo haciendo un giro de 360° de espaldas apoyando las manos.', en: '360° backward spinning vault supporting with the hands.' } },
-
             { id: 'salt_precisio', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 60, name: 'Salt de precisió', desc: { ca: 'Saltar amb els peus junts des d’un punt estret fins a un altre, clavant l’aterratge sense moure’s.', es: 'Saltar con los pies juntos de un punto estrecho a otro, clavando el aterrizaje sin moverse.', en: 'Two-foot jump from one narrow point to another, sticking the landing.' } },
             { id: 'salt_longitud', cat: 'pkr_jumps', anim: 'jump', diff: 'inter', xp: 80, name: 'Salt de longitud', desc: { ca: 'Igual que l’anterior, però arribant-hi corrent.', es: 'Igual que el anterior, pero llegando corriendo.', en: 'Running precision jump sticking the landing.' } },
             { id: 'zancada', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 70, name: 'Zancada', desc: { ca: 'Saltar d’un obstacle a un altre alternant els peus com si fossin passes gegants, sense aturar-se.', es: 'Saltar de un obstáculo a otro alternando los pies como zancadas gigantes, sin parar.', en: 'Continuous alternating-foot leaps between obstacles.' } },
             { id: 'fondo', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 50, name: 'Fondo', desc: { ca: 'Deixar-se caure des d’una alçada i esmorteir l’impacte amb les puntes dels peus, flexionant genolls i baixant les mans.', es: 'Dejarse caer desde una altura y amortiguar el impacto con las puntas de los pies, flexionando rodillas.', en: 'Dropping from height and absorbing impact on the balls of the feet.' } },
             { id: 'voltereta', cat: 'pkr_jumps', anim: 'frontflip', diff: 'basic', xp: 60, name: 'Voltereta', desc: { ca: 'La clàssica voltereta de parkour en diagonal (des d’una espatlla fins al maluc contrari) per dissipar l’energia.', es: 'La clásica voltereta de parkour en diagonal (de hombro a cadera contraria) para disipar el impacto.', en: 'Diagonal shoulder-to-hip parkour roll to absorb impact energy.' } },
-
             { id: 'tictac', cat: 'pkr_walls', anim: 'wall', diff: 'basic', xp: 70, name: 'Tic-Tac', desc: { ca: 'Xutar una paret en diagonal per impulsar-se cap a un altre costat o superar un obstacle proper.', es: 'Patear una pared en diagonal para impulsarse hacia otro lado o superar un obstáculo cercano.', en: 'Diagonal kick off a wall to redirect momentum onto another obstacle.' } },
             { id: 'grimpeo', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 90, name: 'Grimpeo', desc: { ca: 'Pujar el cos des d’una posició penjada en una vora utilitzant l’impuls d’un peu contra la paret i els braços.', es: 'Subir el cuerpo desde posición colgada en un borde usando el impulso de un pie y los brazos.', en: 'Pulling up onto a ledge from a hanging position using foot drive and arm strength.' } },
             { id: 'brac', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 95, name: 'Braç', desc: { ca: 'Saltar cap a una paret, agafar-se a la vora superior amb les mans i esmorteir els peus contra el mur.', es: 'Saltar hacia una pared, agarrarse al borde superior y amortiguar los pies contra el muro.', en: 'Cat leap onto a wall catching the top ledge and absorbing feet against the wall.' } },
-
             { id: 'balanceig', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 85, name: 'Balanceig', desc: { ca: 'Penjar-se d’una barra, balancejar-se i deixar-se anar per volar fins a una altra barra, paret o terra.', es: 'Colgarse de una barra, balancearse y soltarse para volar hasta otra barra, pared o suelo.', en: 'Bar swing releasing into flight to another bar, wall, or ground.' } },
             { id: 'underbar', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 100, name: 'Underbar', desc: { ca: 'Passar per sota d’una barra amb els peus per davant mentre s’agafa amb les mans, sortint impulsat.', es: 'Pasar por debajo de una barra con los pies por delante agarrándose con las manos.', en: 'Swinging feet-first underneath a bar while gripping to shoot forward.' } },
             { id: 'swing_gain', cat: 'pkr_bars', anim: 'backflip', diff: 'adv', xp: 200, name: 'Swing Gain', desc: { ca: 'Un balanceig a la barra que acaba en un mortal enrere.', es: 'Un balanceo en la barra que termina en un mortal atrás.', en: 'Bar swing finishing with a backflip dismount.' } }
@@ -534,7 +579,7 @@
         ];
 
         // ============================================================
-        // 4. ESTADO GLOBAL Y PERSISTENCIA
+        // 4. ESTADO GLOBAL, CUENTAS Y PERSISTENCIA
         // ============================================================
         let state = {
             lang: 'es',
@@ -549,6 +594,133 @@
             acroSub: 'all',
             searchQuery: ''
         };
+
+        let authMode = 'login';
+
+        function getAccounts() {
+            try {
+                return JSON.parse(localStorage.getItem('apexflow_accounts') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+        function saveAccounts(list) {
+            try {
+                localStorage.setItem('apexflow_accounts', JSON.stringify(list));
+            } catch (e) {}
+        }
+        function getCurrentUser() {
+            try {
+                return JSON.parse(localStorage.getItem('apexflow_user') || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+        function setCurrentUser(userObj) {
+            try {
+                if (userObj) localStorage.setItem('apexflow_user', JSON.stringify(userObj));
+                else localStorage.removeItem('apexflow_user');
+            } catch (e) {}
+        }
+
+        function openAuthModal(mode = 'login') {
+            setAuthMode(mode);
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-modal').classList.replace('hidden', 'flex');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.replace('flex', 'hidden');
+        }
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isReg = mode === 'register';
+            document.getElementById('auth-modal-title').textContent = isReg ? 'Crear cuenta' : 'Iniciar sesión';
+            document.getElementById('auth-username-wrap').classList.toggle('hidden', !isReg);
+            document.getElementById('auth-username').required = isReg;
+            document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrarse' : 'Entrar';
+            const tabLogin = document.getElementById('tab-auth-login');
+            const tabReg = document.getElementById('tab-auth-register');
+            if (isReg) {
+                tabReg.className = 'rounded-xl py-2 text-xs font-black bg-electric text-obsidian';
+                tabLogin.className = 'rounded-xl py-2 text-xs font-black bg-steel text-zinc-300 border border-white/10';
+            } else {
+                tabLogin.className = 'rounded-xl py-2 text-xs font-black bg-electric text-obsidian';
+                tabReg.className = 'rounded-xl py-2 text-xs font-black bg-steel text-zinc-300 border border-white/10';
+            }
+        }
+
+        function submitAuthForm(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const usernameInput = document.getElementById('auth-username').value.trim();
+            const errEl = document.getElementById('auth-error');
+            const accounts = getAccounts();
+
+            if (authMode === 'register') {
+                if (!usernameInput) {
+                    errEl.textContent = 'Escribe un nombre de atleta.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (accounts.some(a => a.email === email)) {
+                    errEl.textContent = 'Ese correo ya está registrado. Inicia sesión.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                const newAccount = { username: usernameInput, email, password };
+                accounts.push(newAccount);
+                saveAccounts(accounts);
+                setCurrentUser({ username: newAccount.username, email: newAccount.email });
+                closeAuthModal();
+                showToast(`¡Cuenta creada! Hola ${newAccount.username}`, '🔥');
+                syncAuthHeader();
+                render();
+                return;
+            }
+
+            const found = accounts.find(a => a.email === email && a.password === password);
+            if (!found) {
+                const existing = getCurrentUser();
+                if (existing && existing.email === email) {
+                    setCurrentUser(existing);
+                } else {
+                    errEl.textContent = 'Correo o contraseña incorrectos. Si no tienes cuenta, pulsa Registrarse.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            } else {
+                setCurrentUser({ username: found.username, email: found.email });
+            }
+            closeAuthModal();
+            const active = getCurrentUser();
+            showToast(`Sesión iniciada: ${active.username}`, '⚡');
+            syncAuthHeader();
+            render();
+        }
+
+        function logoutAccount() {
+            setCurrentUser(null);
+            showToast('Sesión cerrada', '👋');
+            syncAuthHeader();
+            render();
+        }
+
+        function syncAuthHeader() {
+            const authBtn = document.getElementById('header-auth-btn');
+            const logoutBtn = document.getElementById('header-logout-btn');
+            const user = getCurrentUser();
+            if (!authBtn || !logoutBtn) return;
+            if (user && user.username) {
+                authBtn.textContent = user.username;
+                authBtn.onclick = () => switchTab('profile');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                authBtn.textContent = 'Entrar';
+                authBtn.onclick = () => openAuthModal('login');
+                logoutBtn.classList.add('hidden');
+            }
+        }
 
         function loadState() {
             try {
@@ -602,6 +774,7 @@
             });
             document.getElementById('header-subtitle').textContent = t('header_sub');
             document.getElementById('header-xp').textContent = `${state.xp} XP`;
+            syncAuthHeader();
         }
 
         function switchTab(tab) {
@@ -642,6 +815,7 @@
         function renderProfileView() {
             const rank = getCurrentRank();
             const next = getNextRank();
+            const user = getCurrentUser();
             const pct = next ? Math.min(100, Math.round(((state.xp - rank.minXP) / (next.minXP - rank.minXP)) * 100)) : 100;
 
             return `
@@ -653,7 +827,17 @@
                         <span class="rounded-full border px-3 py-0.5 text-[10px] font-black uppercase tracking-widest" style="border-color:${rank.color}; color:${rank.color}; background:${rank.glow.replace('0.','0.1')}">
                             ${rank.name[state.lang] || rank.name.es}
                         </span>
-                        <h2 class="mt-2 font-display text-2xl font-black text-white">${state.xp} <span class="text-sm text-zinc-400">XP</span></h2>
+                        <h2 class="mt-2 font-display text-2xl font-black text-white">${user ? user.username : 'Invitado'} · ${state.xp} <span class="text-sm text-zinc-400">XP</span></h2>
+                        <p class="mt-1 text-[11px] text-zinc-400">${user ? user.email : 'Inicia sesión o regístrate para guardar tu cuenta'}</p>
+
+                        <div class="mt-4 flex gap-2">
+                            ${user ? `
+                                <button onclick="logoutAccount()" class="rounded-xl border border-ferrari/40 bg-ferrari/15 px-4 py-2 text-xs font-bold text-ferrari hover:bg-ferrari/25 transition">Cerrar sesión</button>
+                            ` : `
+                                <button onclick="openAuthModal('login')" class="rounded-xl bg-electric px-4 py-2 text-xs font-black text-obsidian hover:brightness-110 transition">Iniciar sesión</button>
+                                <button onclick="openAuthModal('register')" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition">Registrarse</button>
+                            `}
+                        </div>
 
                         <div class="mt-4 w-full">
                             <div class="mb-1 flex justify-between text-[11px] font-semibold text-zinc-400">
@@ -713,6 +897,10 @@
                     </div>
                     <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </a>
+
+                <div class="text-center pt-1">
+                    <a href="privacidad.html" class="text-[11px] text-zinc-400 underline hover:text-electric">Política de Privacidad</a>
+                </div>
             </section>`;
         }
 
@@ -865,6 +1053,7 @@
 
         function renderRankingView() {
             const rank = getCurrentRank();
+            const user = getCurrentUser();
             return `
             <section class="space-y-4">
                 <div>
@@ -876,7 +1065,7 @@
                         <span class="font-display text-lg font-black text-electric">#1</span>
                         ${getRankBadgeSVG(rank, 40)}
                         <div>
-                            <p class="font-display text-sm font-black text-white">${t('you')}</p>
+                            <p class="font-display text-sm font-black text-white">${user ? user.username : t('you')}</p>
                             <p class="text-[11px] font-bold" style="color:${rank.color}">${rank.name[state.lang]}</p>
                         </div>
                     </div>
