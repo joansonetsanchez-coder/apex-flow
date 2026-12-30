@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
     paths:
+      - 'index.html'
+      - 'login.html'
+      - 'privacidad.html'
       - 'www/**'
       - 'capacitor.config.json'
       - 'package.json'
@@ -26,6 +29,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Sync web files into www
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          [ -f login.html ] && cp login.html www/login.html || true
+          [ -f privacidad.html ] && cp privacidad.html www/privacidad.html || true
 
       - name: Install dependencies & Capacitor Android
         run: |
