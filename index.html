@@ -2,9 +2,21 @@
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>APEX FLOW - Parkour & Freerunning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="APEX FLOW">
+    <title>APEX FLOW - Parkour & Acrobacias</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Three.js para animaciones 3D de los trucos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -13,97 +25,1520 @@
                     colors: {
                         obsidian: '#09090B',
                         carbon: '#121216',
-                        electric: '#00D2FF'
+                        steel: '#1C1C22',
+                        electric: '#00D2FF',
+                        ferrari: '#FF2800'
+                    },
+                    fontFamily: {
+                        display: ['Outfit', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
                     }
                 }
             }
         };
     </script>
+    <style>
+        html, body {
+            background-color: #09090B;
+            color: #FFFFFF;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: auto;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #main-content {
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .glass-panel {
+            background: rgba(18, 18, 22, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .epic-glow-electric {
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.25), inset 0 0 15px rgba(0, 210, 255, 0.1);
+        }
+        .epic-glow-ferrari {
+            box-shadow: 0 0 25px rgba(255, 40, 0, 0.3), inset 0 0 15px rgba(255, 40, 0, 0.12);
+        }
+        @keyframes pulseAura {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .animate-aura {
+            animation: pulseAura 3s ease-in-out infinite;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Safe areas para iPhone con notch / Android */
+        header {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        nav {
+            padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+        }
+        #three-container canvas {
+            touch-action: none;
+        }
+    </style>
 </head>
-<body class="bg-obsidian text-zinc-300 font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-obsidian text-white font-sans antialiased selection:bg-electric/30 selection:text-electric">
 
-    <!-- Barra de navegación -->
-    <header class="border-b border-white/10 bg-carbon/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="index.html" class="text-xl font-black text-white tracking-tight">
-                APEX <span class="text-electric">FLOW</span>
-            </a>
+    <!-- Contenedor principal estilo App Móvil -->
+    <div id="app" class="relative mx-auto flex min-h-screen w-full max-w-md flex-col bg-obsidian shadow-2xl border-x border-white/5">
 
-            <div class="flex items-center gap-3">
-                <a href="login.html" id="user-btn"
-                    class="bg-electric text-obsidian font-bold px-4 py-2 rounded-xl text-sm hover:brightness-110 transition">
-                    Iniciar sesión
-                </a>
-                <button id="logout-btn" class="hidden text-xs text-zinc-400 hover:text-red-400 transition">
-                    Salir
+        <!-- Cabecera fija -->
+        <header class="glass-panel sticky top-0 z-30 flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div class="flex items-center gap-2.5">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-electric to-blue-600 text-obsidian font-display font-black text-lg shadow-lg shadow-electric/20">
+                    AF
+                </div>
+                <div>
+                    <h1 class="font-display text-lg font-black tracking-wider leading-none text-white">APEX <span class="text-electric">FLOW</span></h1>
+                    <p id="header-subtitle" class="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Parkour & Acrobacias</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Botón Instalar App (visible en web cuando no está instalada) -->
+                <button id="install-btn" onclick="triggerInstall()" class="hidden items-center gap-1 rounded-full bg-electric/15 border border-electric/40 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-electric hover:bg-electric/25 transition">
+                    <span>⬇</span><span data-i18n="install_short">App</span>
+                </button>
+                <div class="flex items-center gap-1.5 rounded-full bg-steel/90 px-3 py-1.5 border border-white/10">
+                    <span class="h-2 w-2 rounded-full bg-electric animate-pulse"></span>
+                    <span id="header-xp" class="font-display text-xs font-bold text-white">0 XP</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Área de contenido con scroll -->
+        <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 no-scrollbar"></main>
+
+        <!-- Barra de navegación inferior -->
+        <nav class="glass-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 border-t border-white/10 px-2 pt-2">
+            <div class="grid grid-cols-5 gap-1">
+                <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center gap-1 rounded-xl py-1.5 text-zinc-400 transition-all">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="text-[10px] font-semibold" data-i18n="nav_profile">Perfil</span>
+                </button>
+                <button onclick="switchTab('tricks')" id="nav-tricks" class="nav-btn flex flex-col items-center gap-1 rounded-xl py-1.5 text-zinc-400 transition-all">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span class="text-[10px] font-semibold" data-i18n="nav_tricks">Trucos</span>
+                </button>
+                <button onclick="switchTab('feed')" id="nav-feed" class="nav-btn flex flex-col items-center gap-1 rounded-xl py-1.5 text-zinc-400 transition-all">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span class="text-[10px] font-semibold" data-i18n="nav_feed">Vídeos</span>
+                </button>
+                <button onclick="switchTab('challenges')" id="nav-challenges" class="nav-btn flex flex-col items-center gap-1 rounded-xl py-1.5 text-zinc-400 transition-all">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-[10px] font-semibold" data-i18n="nav_challenges">Retos</span>
+                </button>
+                <button onclick="switchTab('ranking')" id="nav-ranking" class="nav-btn flex flex-col items-center gap-1 rounded-xl py-1.5 text-zinc-400 transition-all">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span class="text-[10px] font-semibold" data-i18n="nav_ranking">Ranking</span>
                 </button>
             </div>
+        </nav>
+
+        <!-- Toast de notificaciones -->
+        <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 translate-y-[-10px]">
+            <div class="flex items-center gap-2 rounded-2xl border border-electric/40 bg-carbon/95 px-4 py-2.5 text-xs font-bold text-white shadow-xl shadow-electric/20 backdrop-blur-md">
+                <span id="toast-icon">⚡</span>
+                <span id="toast-text">XP +100</span>
+            </div>
         </div>
-    </header>
 
-    <!-- Contenido principal -->
-    <main class="max-w-4xl mx-auto px-6 py-12 space-y-10 w-full flex-grow">
-        <section class="text-center space-y-4">
-            <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight">
-                Domina cada salto.<br><span class="text-electric">Sube al ranking.</span>
-            </h1>
-            <p class="text-zinc-400 max-w-xl mx-auto text-sm md:text-base">
-                Comparte tus líneas de parkour, compite en la clasificación y conecta con la comunidad de APEX FLOW.
-            </p>
-            <div class="pt-2">
-                <a href="login.html" id="cta-btn"
-                    class="inline-block bg-gradient-to-r from-electric to-blue-600 text-obsidian font-black px-8 py-3 rounded-xl text-sm shadow-lg shadow-electric/25 hover:brightness-110 transition">
-                    Entrar a mi cuenta
-                </a>
+        <!-- Modal de Animación 3D (Info de Truco) -->
+        <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-4 shadow-2xl">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span id="info-cat-badge" class="inline-block rounded-full bg-electric/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-electric"></span>
+                        <h3 id="info-title" class="mt-1 font-display text-xl font-black text-white"></h3>
+                    </div>
+                    <button onclick="closeInfoModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div id="three-container" class="relative h-56 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-steel/60 to-obsidian">
+                    <div class="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/50 px-2 py-1 text-[10px] font-medium text-zinc-300" data-i18n="drag_3d">
+                        Arrastra para rotar 3D
+                    </div>
+                </div>
+                <p id="info-desc" class="mt-3 text-sm leading-relaxed text-zinc-300"></p>
+                <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                    <span id="info-diff" class="text-xs font-bold uppercase text-zinc-400"></span>
+                    <span id="info-xp" class="font-display text-sm font-black text-electric"></span>
+                </div>
             </div>
-        </section>
-
-        <section class="grid md:grid-cols-2 gap-6">
-            <div class="bg-carbon/60 border border-white/10 rounded-2xl p-6 space-y-2">
-                <h2 class="text-lg font-bold text-white">Ranking Global</h2>
-                <p class="text-sm text-zinc-400">
-                    Tu nombre de usuario aparecerá en la tabla de clasificaciones al iniciar sesión con tu cuenta.
-                </p>
-            </div>
-
-            <div class="bg-carbon/60 border border-white/10 rounded-2xl p-6 space-y-2">
-                <h2 class="text-lg font-bold text-white">Sube tus Vídeos</h2>
-                <p class="text-sm text-zinc-400">
-                    Publica tus mejores trucos y recorridos para demostrar tu nivel en la plataforma.
-                </p>
-            </div>
-        </section>
-    </main>
-
-    <!-- Pie de página -->
-    <footer class="border-t border-white/10 py-6 px-6 text-center text-xs text-zinc-500 space-y-2">
-        <p>&copy; 2026 APEX FLOW. Entrena bajo tu propia responsabilidad.</p>
-        <div class="flex justify-center gap-4">
-            <a href="privacidad.html" class="hover:text-electric underline transition">Política de Privacidad</a>
-            <a href="login.html" class="hover:text-electric underline transition">Acceso</a>
         </div>
-    </footer>
 
-    <!-- Script de sesión -->
+        <!-- Modal de Instrucciones de Instalación (iOS / Android) -->
+        <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="install_title">Instalar APEX FLOW</h3>
+                    <button onclick="closeInstallModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="space-y-3 text-xs text-zinc-300 leading-relaxed">
+                    <div class="rounded-2xl border border-white/10 bg-steel/60 p-3">
+                        <p class="font-display text-sm font-black text-electric mb-1">Android (Chrome)</p>
+                        <p data-i18n="install_android">Pulsa el menú ⋮ arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-steel/60 p-3">
+                        <p class="font-display text-sm font-black text-white mb-1">iPhone / iPad (Safari)</p>
+                        <p data-i18n="install_ios">Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha) abajo y selecciona <strong>"Añadir a pantalla de inicio"</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para Añadir Truco Personalizado -->
+        <div id="add-trick-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="add_trick_title">Añadir nuevo truco</h3>
+                    <button onclick="closeAddTrickModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form onsubmit="submitCustomTrick(event)" class="space-y-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_name">Nombre</label>
+                        <input id="custom-name" required type="text" placeholder="Ej: Double Cork" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_cat">Categoría</label>
+                        <select id="custom-cat" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                            <option value="acro_front">Acrobacias - Front & Twisting</option>
+                            <option value="acro_back">Acrobacias - Back & Cork</option>
+                            <option value="pkr_vaults">PKR - Passavalles</option>
+                            <option value="pkr_jumps">PKR - Salts i recepcions</option>
+                            <option value="pkr_walls">PKR - Escalada i murs</option>
+                            <option value="pkr_bars">PKR - Barres i balanceig</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_desc">Descripción</label>
+                        <textarea id="custom-desc" required rows="2" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="trick_diff">Dificultad</label>
+                            <select id="custom-diff" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                                <option value="basic">Básico</option>
+                                <option value="inter">Intermedio</option>
+                                <option value="adv">Avanzado</option>
+                                <option value="elite">Élite</option>
+                                <option value="legend">Leyenda</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-semibold text-zinc-400">XP</label>
+                            <input id="custom-xp" required type="number" min="10" max="1000" value="150" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                        </div>
+                    </div>
+                    <button type="submit" class="mt-2 w-full rounded-xl bg-gradient-to-r from-electric to-blue-600 py-3 font-display text-sm font-black uppercase tracking-wider text-obsidian shadow-lg shadow-electric/25" data-i18n="save_trick">
+                        Guardar truco
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal de Escalera de Rangos -->
+        <div id="ranks-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl no-scrollbar">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="rank_ladder">Escalera de Rangos</h3>
+                    <button onclick="closeRanksModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div id="ranks-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Modal de Publicar Vídeo -->
+        <div id="add-video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-carbon p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-black text-white" data-i18n="post_video_title">Publicar vídeo</h3>
+                    <button onclick="closeVideoModal()" class="rounded-full bg-steel p-2 text-zinc-400 hover:text-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form onsubmit="submitVideoPost(event)" class="space-y-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_caption">Título / Truco</label>
+                        <input id="video-caption" required type="text" placeholder="Ej: Mi primer Full en el parque" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_file">Subir vídeo desde tu móvil</label>
+                        <input id="video-file" type="file" accept="video/*" class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-electric/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-electric">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-zinc-400" data-i18n="video_url">O pega un enlace de vídeo (.mp4)</label>
+                        <input id="video-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-white/10 bg-steel px-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                    </div>
+                    <button type="submit" class="mt-2 w-full rounded-xl bg-gradient-to-r from-ferrari to-orange-600 py-3 font-display text-sm font-black uppercase tracking-wider text-white shadow-lg shadow-ferrari/25" data-i18n="publish">
+                        Publicar
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
     <script>
-        const userBtn = document.getElementById('user-btn');
-        const logoutBtn = document.getElementById('logout-btn');
-        const ctaBtn = document.getElementById('cta-btn');
+        // ============================================================
+        // 0. SOPORTE PWA (MANIFIESTO + ICONO + SERVICE WORKER)
+        // ============================================================
+        const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090B"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#00D2FF" stroke-width="18"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="220" font-weight="900" fill="#00D2FF">AF</text></svg>`;
+        const APP_ICON_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
 
-        const user = JSON.parse(localStorage.getItem('apexflow_user'));
+        // Inyectar icono para iOS / Android
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = APP_ICON_URL;
+        document.head.appendChild(appleIcon);
 
-        if (user && user.username) {
-            userBtn.textContent = user.username;
-            userBtn.href = '#';
-            logoutBtn.classList.remove('hidden');
-            ctaBtn.textContent = 'Sesión iniciada como ' + user.username;
-            ctaBtn.href = '#';
+        // Generar Manifest dinámico en un solo archivo
+        const manifestObj = {
+            name: 'APEX FLOW - Parkour & Acrobacias',
+            short_name: 'APEX FLOW',
+            description: 'App de seguimiento de parkour, acrobacias, retos y animaciones 3D.',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#09090B',
+            theme_color: '#09090B',
+            orientation: 'portrait',
+            icons: [
+                { src: APP_ICON_URL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                { src: APP_ICON_URL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        // Registrar Service Worker básico para instalación PWA
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            const swCode = `
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+            `;
+            const swBlob = new Blob([swCode], { type: 'text/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         }
 
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('apexflow_user');
-            window.location.reload();
+        // Capturar evento de instalación nativa (Android / Chrome)
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('install-btn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
         });
+
+        function isStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function triggerInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    const btn = document.getElementById('install-btn');
+                    if (btn) btn.classList.add('hidden');
+                });
+            } else {
+                document.getElementById('install-modal').classList.replace('hidden', 'flex');
+            }
+        }
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.replace('flex', 'hidden');
+        }
+
+        // ============================================================
+        // 1. DICCIONARIO DE IDIOMAS (ES / CA / EN)
+        // ============================================================
+        const I18N = {
+            es: {
+                nav_profile: 'Perfil', nav_tricks: 'Trucos', nav_feed: 'Vídeos', nav_challenges: 'Retos', nav_ranking: 'Ranking',
+                header_sub: 'Parkour & Acrobacias',
+                install_short: 'App', install_title: 'Instalar APEX FLOW',
+                install_android: 'Pulsa el menú ⋮ arriba a la derecha y selecciona "Instalar aplicación" o "Añadir a pantalla de inicio".',
+                install_ios: 'Pulsa el botón Compartir (cuadrado con flecha) abajo y selecciona "Añadir a pantalla de inicio".',
+                rank_ladder: 'Escalera de Rangos', view_ranks: 'Ver rangos',
+                streak: 'Racha', completed: 'Trucos', xp_total: 'XP Total',
+                language: 'Idioma', follow_ig: 'Sigue a joanPKR en Instagram', ig_sub: 'Vídeos, combos y novedades',
+                search_placeholder: 'Buscar truco...', all: 'Todos', acro: 'Acrobacias', vaults: 'Passavalles', jumps: 'Salts', walls: 'Murs', bars: 'Barres',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Añadir nuevo truco', trick_name: 'Nombre', trick_cat: 'Categoría', trick_desc: 'Descripción', trick_diff: 'Dificultad', save_trick: 'Guardar truco',
+                done: 'Hecho', mark: 'Marcar', drag_3d: 'Arrastra para rotar 3D',
+                challenges_title: 'Retos Diarios', challenges_sub: 'Completa misiones para ganar XP extra',
+                feed_title: 'Comunidad', feed_sub: 'Sube tus acrobacias y movimientos', post_btn: '+ Subir',
+                post_video_title: 'Publicar vídeo', video_caption: 'Título / Truco', video_file: 'Subir vídeo desde tu móvil', video_url: 'O pega un enlace (.mp4)', publish: 'Publicar',
+                empty_feed: 'Todavía no hay vídeos. ¡Sé el primero en publicar tu truco!',
+                comment_ph: 'Escribe un comentario...', send: 'Enviar', shared: '¡Enlace copiado!',
+                ranking_title: 'Clasificación Real', ranking_sub: 'Sin bots · Solo atletas reales', you: 'Tú',
+                diff_basic: 'Básico', diff_inter: 'Intermedio', diff_adv: 'Avanzado', diff_elite: 'Élite', diff_legend: 'Leyenda',
+                rank_up: '¡Nuevo Rango!'
+            },
+            ca: {
+                nav_profile: 'Perfil', nav_tricks: 'Trucs', nav_feed: 'Vídeos', nav_challenges: 'Reptes', nav_ranking: 'Rànquing',
+                header_sub: 'Parkour & Acrobàcies',
+                install_short: 'App', install_title: 'Instal·lar APEX FLOW',
+                install_android: 'Prem el menú ⋮ a dalt a la dreta i selecciona "Instal·lar aplicació" o "Afegir a la pantalla d’inici".',
+                install_ios: 'Prem el botó Compartir (quadrat amb fletxa) a baix i selecciona "Afegir a la pantalla d’inici".',
+                rank_ladder: 'Escala de Rangs', view_ranks: 'Veure rangs',
+                streak: 'Ratxa', completed: 'Trucs', xp_total: 'XP Total',
+                language: 'Idioma', follow_ig: 'Segueix joanPKR a Instagram', ig_sub: 'Vídeos, combos i novetats',
+                search_placeholder: 'Cercar truc...', all: 'Tots', acro: 'Acrobàcies', vaults: 'Passavalles', jumps: 'Salts', walls: 'Murs', bars: 'Barres',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Afegir nou truc', trick_name: 'Nom', trick_cat: 'Categoria', trick_desc: 'Descripció', trick_diff: 'Dificultat', save_trick: 'Guardar truc',
+                done: 'Fet', mark: 'Marcar', drag_3d: 'Arrossega per rotar 3D',
+                challenges_title: 'Reptes Diaris', challenges_sub: 'Completa missions per guanyar XP extra',
+                feed_title: 'Comunitat', feed_sub: 'Puja les teves acrobàcies i moviments', post_btn: '+ Pujar',
+                post_video_title: 'Publicar vídeo', video_caption: 'Títol / Truc', video_file: 'Pujar vídeo des del mòbil', video_url: 'O enganxa un enllaç (.mp4)', publish: 'Publicar',
+                empty_feed: 'Encara no hi ha vídeos. Sigues el primer a publicar el teu truc!',
+                comment_ph: 'Escriu un comentari...', send: 'Enviar', shared: 'Enllaç copiat!',
+                ranking_title: 'Classificació Real', ranking_sub: 'Sense bots · Només atletes reals', you: 'Tu',
+                diff_basic: 'Bàsic', diff_inter: 'Intermedi', diff_adv: 'Avançat', diff_elite: 'Èlit', diff_legend: 'Llegenda',
+                rank_up: 'Nou Rang!'
+            },
+            en: {
+                nav_profile: 'Profile', nav_tricks: 'Tricks', nav_feed: 'Videos', nav_challenges: 'Quests', nav_ranking: 'Ranking',
+                header_sub: 'Parkour & Acrobatics',
+                install_short: 'App', install_title: 'Install APEX FLOW',
+                install_android: 'Tap the ⋮ menu at top right and select "Install app" or "Add to Home screen".',
+                install_ios: 'Tap the Share button (square with arrow) below and select "Add to Home Screen".',
+                rank_ladder: 'Rank Ladder', view_ranks: 'View ranks',
+                streak: 'Streak', completed: 'Tricks', xp_total: 'Total XP',
+                language: 'Language', follow_ig: 'Follow joanPKR on Instagram', ig_sub: 'Videos, combos & updates',
+                search_placeholder: 'Search trick...', all: 'All', acro: 'Acrobatics', vaults: 'Vaults', jumps: 'Jumps', walls: 'Walls', bars: 'Bars',
+                front_twist: 'Front & Twisting', back_cork: 'Back & Cork',
+                add_trick_title: 'Add new trick', trick_name: 'Name', trick_cat: 'Category', trick_desc: 'Description', trick_diff: 'Difficulty', save_trick: 'Save trick',
+                done: 'Done', mark: 'Check', drag_3d: 'Drag to rotate 3D',
+                challenges_title: 'Daily Quests', challenges_sub: 'Complete quests to earn bonus XP',
+                feed_title: 'Community', feed_sub: 'Upload your flips & parkour lines', post_btn: '+ Upload',
+                post_video_title: 'Post video', video_caption: 'Title / Trick', video_file: 'Upload from device', video_url: 'Or paste a video URL (.mp4)', publish: 'Publish',
+                empty_feed: 'No videos yet. Be the first to post your trick!',
+                comment_ph: 'Write a comment...', send: 'Send', shared: 'Link copied!',
+                ranking_title: 'Real Leaderboard', ranking_sub: 'No bots · Real athletes only', you: 'You',
+                diff_basic: 'Basic', diff_inter: 'Intermediate', diff_adv: 'Advanced', diff_elite: 'Elite', diff_legend: 'Legend',
+                rank_up: 'Rank Up!'
+            }
+        };
+
+        // ============================================================
+        // 2. SISTEMA DE RANGOS ÉPICOS
+        // ============================================================
+        const RANKS = [
+            { id: 'novato', minXP: 0, name: { es: 'Novato', ca: 'Novell', en: 'Rookie' }, color: '#94A3B8', glow: 'rgba(148,163,184,0.35)' },
+            { id: 'aprendiz', minXP: 300, name: { es: 'Aprendiz', ca: 'Aprenent', en: 'Apprentice' }, color: '#38BDF8', glow: 'rgba(56,189,248,0.45)' },
+            { id: 'freerunner', minXP: 900, name: { es: 'Freerunner', ca: 'Freerunner', en: 'Freerunner' }, color: '#00D2FF', glow: 'rgba(0,210,255,0.55)' },
+            { id: 'acrobata', minXP: 2000, name: { es: 'Acróbata', ca: 'Acròbata', en: 'Acrobat' }, color: '#A855F7', glow: 'rgba(168,85,247,0.55)' },
+            { id: 'maestro', minXP: 3800, name: { es: 'Maestro del Flow', ca: 'Mestre del Flow', en: 'Flow Master' }, color: '#FF2800', glow: 'rgba(255,40,0,0.6)' },
+            { id: 'leyenda', minXP: 6000, name: { es: 'Leyenda del Parkour', ca: 'Llegenda del Parkour', en: 'Parkour Legend' }, color: '#FACC15', glow: 'rgba(250,204,21,0.65)' }
+        ];
+
+        function getRankBadgeSVG(rank, size = 64) {
+            return `
+            <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-lg">
+                <defs>
+                    <linearGradient id="grad-${rank.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${rank.color}"/>
+                        <stop offset="100%" stop-color="#09090B"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="url(#grad-${rank.id})" stroke="${rank.color}" stroke-width="4"/>
+                <polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+                <path d="M50 28 L57 44 L74 46 L61 57 L65 74 L50 65 L35 74 L39 57 L26 46 L43 44 Z" fill="${rank.color}" opacity="0.95"/>
+            </svg>`;
+        }
+
+        // ============================================================
+        // 3. CATÁLOGO COMPLETO DE TRUCOS (ES / CA / EN)
+        // ============================================================
+        const DEFAULT_TRICKS = [
+            { id: 'frontflip', cat: 'acro_front', anim: 'frontflip', diff: 'inter', xp: 120, name: 'Frontflip', desc: { ca: 'Mortal cap endavant.', es: 'Mortal hacia adelante.', en: 'Forward somersault in the air.' } },
+            { id: 'barani', cat: 'acro_front', anim: 'frontflip', diff: 'inter', xp: 160, name: 'Barani', desc: { ca: '1/2 gir.', es: '1/2 giro.', en: 'Frontflip with 1/2 twist.' } },
+            { id: 'rudi', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 240, name: 'Rudi', desc: { ca: '1 gir i mig.', es: '1 giro y medio.', en: 'Frontflip with 1.5 twists.' } },
+            { id: 'randi', cat: 'acro_front', anim: 'frontflip', diff: 'elite', xp: 340, name: 'Randi', desc: { ca: '2 girs i mig.', es: '2 giros y medio.', en: 'Frontflip with 2.5 twists.' } },
+            { id: 'adolf', cat: 'acro_front', anim: 'frontflip', diff: 'legend', xp: 450, name: 'Adolf', desc: { ca: '3 girs i mig.', es: '3 giros y medio.', en: 'Frontflip with 3.5 twists.' } },
+            { id: 'adi', cat: 'acro_front', anim: 'frontflip', diff: 'legend', xp: 550, name: 'Adi', desc: { ca: '4 girs i mig.', es: '4 giros y medio.', en: 'Frontflip with 4.5 twists.' } },
+            { id: 'webster', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 190, name: 'Webster', desc: { ca: 'Frontflip xutant enrere.', es: 'Frontflip pateando hacia atrás.', en: 'One-leg frontflip kicking back.' } },
+            { id: 'atwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'A twist', desc: { ca: 'Aerial amb gir horitzontal.', es: 'Aerial con giro horizontal.', en: 'Aerial twisting flip.' } },
+            { id: 'btwist', cat: 'acro_front', anim: 'frontflip', diff: 'adv', xp: 210, name: 'B twist', desc: { ca: 'Butterfly kick amb 360º.', es: 'Butterfly kick con giro 360º.', en: 'Butterfly kick with a 360 twist.' } },
+
+            { id: 'backflip', cat: 'acro_back', anim: 'backflip', diff: 'inter', xp: 120, name: 'Backflip', desc: { ca: 'Mortal cap enrere.', es: 'Mortal hacia atrás.', en: 'Backward somersault.' } },
+            { id: 'arabian', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 190, name: 'Arabian', desc: { ca: 'Mig gir.', es: 'Medio giro.', en: 'Half twist into a frontflip.' } },
+            { id: 'full', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 230, name: 'Full', desc: { ca: '1 gir.', es: '1 giro.', en: 'Backflip with 360º twist.' } },
+            { id: 'dubfull', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 350, name: 'Dub/Doble Full', desc: { ca: '2 girs.', es: '2 giros.', en: 'Backflip with 720º twist.' } },
+            { id: 'tripfull', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 480, name: 'Triple/Trip Full', desc: { ca: '3 girs.', es: '3 giros.', en: 'Backflip with 1080º twist.' } },
+            { id: 'quadfull', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 600, name: 'Quad/Quadruble Full', desc: { ca: '4 girs.', es: '4 giros.', en: 'Backflip with 1440º twist.' } },
+            { id: 'layout', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 180, name: 'Layout', desc: { ca: 'Backflip estirat.', es: 'Backflip estirado.', en: 'Straight-body backflip.' } },
+            { id: 'pike', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 180, name: 'Pike', desc: { ca: 'Backflip carpat.', es: 'Backflip carpado.', en: 'Piked backflip.' } },
+            { id: 'gainer', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 200, name: 'Gainer', desc: { ca: 'Backflip mentre vas endavant.', es: 'Backflip mientras avanzas.', en: 'Backflip traveling forward.' } },
+            { id: 'cork', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 280, name: 'Cork', desc: { ca: 'Backflip 360º mentre xutes (variacions igual que Full).', es: 'Backflip 360º pateando (variaciones igual que Full).', en: 'One-leg kicking backflip 360º (same twist variations as Full).' } },
+            { id: 'cutado', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 200, name: 'Cutado', desc: { ca: 'Backflip mentre xutes.', es: 'Backflip mientras pateas.', en: 'Kicking backflip (flash kick).' } },
+            { id: 'loser', cat: 'acro_back', anim: 'backflip', diff: 'elite', xp: 290, name: 'Loser / Full invertit', desc: { ca: 'Backflip 360º mentre et desplaces endavant.', es: 'Backflip 360º mientras te desplazas adelante.', en: 'Forward-traveling full twist backflip.' } },
+            { id: 'dubback', cat: 'acro_back', anim: 'backflip', diff: 'legend', xp: 450, name: 'Dub/Doble Backflip', desc: { ca: 'Doble mortal enrere.', es: 'Doble mortal atrás.', en: 'Double backward somersault.' } },
+            { id: 'kaboom', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Kaboom', desc: { ca: 'Caure d’esquenes i fer un backflip.', es: 'Caer de espaldas y hacer un backflip.', en: 'Back bounce straight into a backflip.' } },
+            { id: 'cody', cat: 'acro_back', anim: 'backflip', diff: 'adv', xp: 210, name: 'Cody', desc: { ca: 'Caure amb la panxa i fer un backflip.', es: 'Caer de barriga y hacer un backflip.', en: 'Stomach bounce into a backflip.' } },
+
+            { id: 'doyle', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 50, name: 'Doyle', desc: { ca: 'Es recolza una mà i el peu contrari sobre l’obstacle mentre l’altra cama passa pel mig.', es: 'Se apoya una mano y el pie contrario sobre el obstáculo mientras la otra pierna pasa por el medio.', en: 'One hand and opposite foot on the obstacle while the other leg passes through.' } },
+            { id: 'pasavallas', cat: 'pkr_vaults', anim: 'vault', diff: 'basic', xp: 60, name: 'Pasavallas', desc: { ca: 'Es passa l’obstacle de costat amb el cos gairebé horitzontal, recolzant només una mà.', es: 'Se pasa el obstáculo de lado con el cuerpo casi horizontal, apoyando solo una mano.', en: 'Sideways vault keeping the body nearly horizontal on one hand.' } },
+            { id: 'lladre', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 80, name: 'Lladre', desc: { ca: 'Es salta de costat recolzant primer la mà més propera a l’obstacle, es passen les cames i es recolza l’altra mà per sortir.', es: 'Se salta de lado apoyando primero la mano más cercana, se pasan las piernas y se apoya la otra mano para salir.', en: 'Lazy vault placing the closest hand first, swinging legs over, then pushing off with the other hand.' } },
+            { id: 'gat', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 90, name: 'Gat', desc: { ca: 'Es salta de cap cap a l’obstacle, s’hi recolzen les dues mans i es passen les cames agrupades pel mig dels braços.', es: 'Se salta hacia el obstáculo apoyando ambas manos y pasando las piernas agrupadas entre los brazos.', en: 'Two-hand dive onto the obstacle tucking both legs through the arms.' } },
+            { id: 'gat_llancat', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 140, name: 'Gat llançat', desc: { ca: 'Igual que el Kong, però amb un salt previ abans de tocar l’obstacle amb les mans.', es: 'Igual que el Kong, pero con un salto previo antes de tocar el obstáculo con las manos.', en: 'Dive Kong with extra air time before hands touch the obstacle.' } },
+            { id: 'doble_gat', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 160, name: 'Doble gat', desc: { ca: 'Fer dos Kongs seguits sobre un obstacle molt llarg.', es: 'Hacer dos Kongs seguidos sobre un obstáculo muy largo.', en: 'Two consecutive Kongs across a long obstacle.' } },
+            { id: 'rompe_munecas', cat: 'pkr_vaults', anim: 'vault', diff: 'inter', xp: 100, name: 'Rompe muñecas', desc: { ca: 'Es salta l’obstacle amb els peus per davant i es recolzen les mans al darrere en l’últim moment per impulsar-se.', es: 'Se salta el obstáculo con los pies por delante y se apoyan las manos atrás en el último momento para impulsarse.', en: 'Feet-first vault pushing off with hands behind the body at the last moment.' } },
+            { id: 'reverso', cat: 'pkr_vaults', anim: 'vault', diff: 'adv', xp: 130, name: 'Reverso', desc: { ca: 'Es passa l’obstacle fent un gir de 360° d’esquena recolzant les mans.', es: 'Se pasa el obstáculo haciendo un giro de 360° de espaldas apoyando las manos.', en: '360° backward spinning vault supporting with the hands.' } },
+
+            { id: 'salt_precisio', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 60, name: 'Salt de precisió', desc: { ca: 'Saltar amb els peus junts des d’un punt estret fins a un altre, clavant l’aterratge sense moure’s.', es: 'Saltar con los pies juntos de un punto estrecho a otro, clavando el aterrizaje sin moverse.', en: 'Two-foot jump from one narrow point to another, sticking the landing.' } },
+            { id: 'salt_longitud', cat: 'pkr_jumps', anim: 'jump', diff: 'inter', xp: 80, name: 'Salt de longitud', desc: { ca: 'Igual que l’anterior, però arribant-hi corrent.', es: 'Igual que el anterior, pero llegando corriendo.', en: 'Running precision jump sticking the landing.' } },
+            { id: 'zancada', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 70, name: 'Zancada', desc: { ca: 'Saltar d’un obstacle a un altre alternant els peus com si fossin passes gegants, sense aturar-se.', es: 'Saltar de un obstáculo a otro alternando los pies como zancadas gigantes, sin parar.', en: 'Continuous alternating-foot leaps between obstacles.' } },
+            { id: 'fondo', cat: 'pkr_jumps', anim: 'jump', diff: 'basic', xp: 50, name: 'Fondo', desc: { ca: 'Deixar-se caure des d’una alçada i esmorteir l’impacte amb les puntes dels peus, flexionant genolls i baixant les mans.', es: 'Dejarse caer desde una altura y amortiguar el impacto con las puntas de los pies, flexionando rodillas.', en: 'Dropping from height and absorbing impact on the balls of the feet.' } },
+            { id: 'voltereta', cat: 'pkr_jumps', anim: 'frontflip', diff: 'basic', xp: 60, name: 'Voltereta', desc: { ca: 'La clàssica voltereta de parkour en diagonal (des d’una espatlla fins al maluc contrari) per dissipar l’energia.', es: 'La clásica voltereta de parkour en diagonal (de hombro a cadera contraria) para disipar el impacto.', en: 'Diagonal shoulder-to-hip parkour roll to absorb impact energy.' } },
+
+            { id: 'tictac', cat: 'pkr_walls', anim: 'wall', diff: 'basic', xp: 70, name: 'Tic-Tac', desc: { ca: 'Xutar una paret en diagonal per impulsar-se cap a un altre costat o superar un obstacle proper.', es: 'Patear una pared en diagonal para impulsarse hacia otro lado o superar un obstáculo cercano.', en: 'Diagonal kick off a wall to redirect momentum onto another obstacle.' } },
+            { id: 'grimpeo', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 90, name: 'Grimpeo', desc: { ca: 'Pujar el cos des d’una posició penjada en una vora utilitzant l’impuls d’un peu contra la paret i els braços.', es: 'Subir el cuerpo desde posición colgada en un borde usando el impulso de un pie y los brazos.', en: 'Pulling up onto a ledge from a hanging position using foot drive and arm strength.' } },
+            { id: 'brac', cat: 'pkr_walls', anim: 'wall', diff: 'inter', xp: 95, name: 'Braç', desc: { ca: 'Saltar cap a una paret, agafar-se a la vora superior amb les mans i esmorteir els peus contra el mur.', es: 'Saltar hacia una pared, agarrarse al borde superior y amortiguar los pies contra el muro.', en: 'Cat leap onto a wall catching the top ledge and absorbing feet against the wall.' } },
+
+            { id: 'balanceig', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 85, name: 'Balanceig', desc: { ca: 'Penjar-se d’una barra, balancejar-se i deixar-se anar per volar fins a una altra barra, paret o terra.', es: 'Colgarse de una barra, balancearse y soltarse para volar hasta otra barra, pared o suelo.', en: 'Bar swing releasing into flight to another bar, wall, or ground.' } },
+            { id: 'underbar', cat: 'pkr_bars', anim: 'bar', diff: 'inter', xp: 100, name: 'Underbar', desc: { ca: 'Passar per sota d’una barra amb els peus per davant mentre s’agafa amb les mans, sortint impulsat.', es: 'Pasar por debajo de una barra con los pies por delante agarrándose con las manos.', en: 'Swinging feet-first underneath a bar while gripping to shoot forward.' } },
+            { id: 'swing_gain', cat: 'pkr_bars', anim: 'backflip', diff: 'adv', xp: 200, name: 'Swing Gain', desc: { ca: 'Un balanceig a la barra que acaba en un mortal enrere.', es: 'Un balanceo en la barra que termina en un mortal atrás.', en: 'Bar swing finishing with a backflip dismount.' } }
+        ];
+
+        const DAILY_CHALLENGES = [
+            { id: 'c1', trick: 'Salt de precisió', xp: 80, label: { es: 'Clava 5 Saltos de precisión seguidos', ca: 'Clava 5 Salts de precisió seguits', en: 'Stick 5 Precision Jumps in a row' } },
+            { id: 'c2', trick: 'Voltereta', xp: 60, label: { es: 'Haz 3 Volteretas suaves tras un Fondo', ca: 'Fes 3 Volteretes suaus després d’un Fondo', en: 'Do 3 smooth Rolls after a Drop' } },
+            { id: 'c3', trick: 'Gat + Pasavallas', xp: 120, label: { es: 'Encadena Gat + Pasavallas en línea', ca: 'Encadena Gat + Pasavallas en línia', en: 'Chain Kong + Speed Vault in one line' } }
+        ];
+
+        // ============================================================
+        // 4. ESTADO GLOBAL Y PERSISTENCIA
+        // ============================================================
+        let state = {
+            lang: 'es',
+            xp: 0,
+            streak: 1,
+            completedTricks: [],
+            completedChallenges: [],
+            customTricks: [],
+            videos: [],
+            currentTab: 'profile',
+            filterCat: 'all',
+            acroSub: 'all',
+            searchQuery: ''
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('apex_flow_state_v2');
+                if (saved) state = { ...state, ...JSON.parse(saved) };
+            } catch (e) {}
+        }
+        function saveState() {
+            try {
+                localStorage.setItem('apex_flow_state_v2', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+        }
+        function getAllTricks() {
+            return [...DEFAULT_TRICKS, ...state.customTricks];
+        }
+        function getCurrentRank(xp = state.xp) {
+            let current = RANKS[0];
+            for (const r of RANKS) {
+                if (xp >= r.minXP) current = r;
+            }
+            return current;
+        }
+        function getNextRank(xp = state.xp) {
+            for (const r of RANKS) {
+                if (xp < r.minXP) return r;
+            }
+            return null;
+        }
+
+        function showToast(text, icon = '⚡') {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            el.classList.remove('opacity-0', 'translate-y-[-10px]');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-[-10px]');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        function updateStaticLabels() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key);
+            });
+            document.getElementById('header-subtitle').textContent = t('header_sub');
+            document.getElementById('header-xp').textContent = `${state.xp} XP`;
+        }
+
+        function switchTab(tab) {
+            state.currentTab = tab;
+            saveState();
+            render();
+        }
+
+        function setLanguage(lang) {
+            state.lang = lang;
+            saveState();
+            render();
+        }
+
+        // ============================================================
+        // 5. VISTAS PRINCIPALES
+        // ============================================================
+        function render() {
+            updateStaticLabels();
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-electric', 'bg-electric/10');
+                btn.classList.add('text-zinc-400');
+            });
+            const activeBtn = document.getElementById(`nav-${state.currentTab}`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-electric', 'bg-electric/10');
+                activeBtn.classList.remove('text-zinc-400');
+            }
+
+            const main = document.getElementById('main-content');
+            if (state.currentTab === 'profile') main.innerHTML = renderProfileView();
+            else if (state.currentTab === 'tricks') main.innerHTML = renderTricksView();
+            else if (state.currentTab === 'feed') main.innerHTML = renderFeedView();
+            else if (state.currentTab === 'challenges') main.innerHTML = renderChallengesView();
+            else if (state.currentTab === 'ranking') main.innerHTML = renderRankingView();
+        }
+
+        function renderProfileView() {
+            const rank = getCurrentRank();
+            const next = getNextRank();
+            const pct = next ? Math.min(100, Math.round(((state.xp - rank.minXP) / (next.minXP - rank.minXP)) * 100)) : 100;
+
+            return `
+            <section class="space-y-4">
+                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-carbon via-steel/80 to-obsidian p-5 text-center shadow-2xl">
+                    <div class="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 h-40 w-40 rounded-full blur-3xl animate-aura" style="background:${rank.glow}"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="mb-2">${getRankBadgeSVG(rank, 84)}</div>
+                        <span class="rounded-full border px-3 py-0.5 text-[10px] font-black uppercase tracking-widest" style="border-color:${rank.color}; color:${rank.color}; background:${rank.glow.replace('0.','0.1')}">
+                            ${rank.name[state.lang] || rank.name.es}
+                        </span>
+                        <h2 class="mt-2 font-display text-2xl font-black text-white">${state.xp} <span class="text-sm text-zinc-400">XP</span></h2>
+
+                        <div class="mt-4 w-full">
+                            <div class="mb-1 flex justify-between text-[11px] font-semibold text-zinc-400">
+                                <span>${rank.name[state.lang]}</span>
+                                <span>${next ? `${next.minXP} XP` : 'MAX'}</span>
+                            </div>
+                            <div class="h-2.5 w-full overflow-hidden rounded-full bg-black/50 p-0.5">
+                                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, ${rank.color}, #00D2FF)"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="openRanksModal()" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition">
+                                ${t('view_ranks')}
+                            </button>
+                            ${!isStandalone() ? `
+                            <button onclick="triggerInstall()" class="rounded-xl border border-electric/40 bg-electric/15 px-4 py-2 text-xs font-bold text-electric hover:bg-electric/25 transition">
+                                ⬇ ${t('install_title')}
+                            </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-electric">${state.completedTricks.length}</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('completed')}</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-ferrari">${state.streak}d</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('streak')}</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-carbon p-3 text-center">
+                        <p class="font-display text-xl font-black text-white">${state.xp}</p>
+                        <p class="text-[10px] font-semibold uppercase text-zinc-400">${t('xp_total')}</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-carbon p-4">
+                    <p class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">${t('language')}</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setLanguage('ca')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'ca' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">Català</button>
+                        <button onclick="setLanguage('es')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'es' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">Español</button>
+                        <button onclick="setLanguage('en')" class="rounded-xl border py-2.5 text-xs font-bold transition ${state.lang === 'en' ? 'border-electric bg-electric/15 text-electric' : 'border-white/10 bg-steel text-zinc-300'}">English</button>
+                    </div>
+                </div>
+
+                <a href="https://www.instagram.com/joanPKR/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-2xl border border-pink-500/30 bg-gradient-to-r from-purple-900/40 via-pink-900/30 to-orange-900/30 p-4 shadow-lg hover:brightness-110 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+                        </div>
+                        <div>
+                            <p class="font-display text-sm font-black text-white">${t('follow_ig')}</p>
+                            <p class="text-[11px] text-zinc-300">@joanPKR · ${t('ig_sub')}</p>
+                        </div>
+                    </div>
+                    <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </section>`;
+        }
+
+        function renderTricksView() {
+            const tricks = getAllTricks().filter(tr => {
+                if (state.filterCat === 'acro' && !tr.cat.startsWith('acro_')) return false;
+                if (state.filterCat === 'acro' && state.acroSub !== 'all' && tr.cat !== state.acroSub) return false;
+                if (state.filterCat !== 'all' && state.filterCat !== 'acro' && tr.cat !== state.filterCat) return false;
+                if (state.searchQuery.trim()) {
+                    const q = state.searchQuery.toLowerCase();
+                    const d = (tr.desc[state.lang] || tr.desc.es || tr.desc).toString().toLowerCase();
+                    if (!tr.name.toLowerCase().includes(q) && !d.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const diffColor = {
+                basic: 'text-emerald-400 bg-emerald-500/10',
+                inter: 'text-sky-400 bg-sky-500/10',
+                adv: 'text-amber-400 bg-amber-500/10',
+                elite: 'text-purple-400 bg-purple-500/10',
+                legend: 'text-ferrari bg-ferrari/10'
+            };
+
+            return `
+            <section class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <input value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" type="text" placeholder="${t('search_placeholder')}" class="w-full rounded-xl border border-white/10 bg-carbon pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-electric">
+                        <svg class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    </div>
+                    <button onclick="openAddTrickModal()" class="flex h-10 w-10 items-center justify-center rounded-xl bg-electric text-obsidian font-black text-xl shadow-lg shadow-electric/20">+</button>
+                </div>
+
+                <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                    ${['all','acro','pkr_vaults','pkr_jumps','pkr_walls','pkr_bars'].map(c => {
+                        const labels = { all: t('all'), acro: t('acro'), pkr_vaults: t('vaults'), pkr_jumps: t('jumps'), pkr_walls: t('walls'), pkr_bars: t('bars') };
+                        const active = state.filterCat === c;
+                        return `<button onclick="state.filterCat='${c}'; render();" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition ${active ? 'bg-electric text-obsidian' : 'bg-steel text-zinc-300 border border-white/10'}">${labels[c]}</button>`;
+                    }).join('')}
+                </div>
+
+                ${state.filterCat === 'acro' ? `
+                <div class="flex gap-1.5">
+                    <button onclick="state.acroSub='all'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='all'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('all')}</button>
+                    <button onclick="state.acroSub='acro_front'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='acro_front'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('front_twist')}</button>
+                    <button onclick="state.acroSub='acro_back'; render();" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${state.acroSub==='acro_back'?'bg-white/20 text-white':'bg-carbon text-zinc-400'}">${t('back_cork')}</button>
+                </div>` : ''}
+
+                <div class="space-y-2.5">
+                    ${tricks.map(tr => {
+                        const done = state.completedTricks.includes(tr.id);
+                        const descText = typeof tr.desc === 'object' ? (tr.desc[state.lang] || tr.desc.es) : tr.desc;
+                        return `
+                        <div class="flex items-start justify-between gap-2 rounded-2xl border ${done ? 'border-electric/40 bg-electric/5' : 'border-white/10 bg-carbon'} p-3.5 transition">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-display text-sm font-black text-white">${tr.name}</h3>
+                                    <span class="rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase ${diffColor[tr.diff] || diffColor.basic}">${t('diff_' + tr.diff)}</span>
+                                    <span class="text-[11px] font-black text-electric">+${tr.xp} XP</span>
+                                </div>
+                                <p class="mt-1 text-xs leading-relaxed text-zinc-400">${descText}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openInfoModal('${tr.id}')" title="Info 3D" class="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-steel text-xs font-black text-electric hover:bg-electric/15">i</button>
+                                <button onclick="toggleTrick('${tr.id}')" class="rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${done ? 'bg-electric text-obsidian' : 'bg-steel text-white border border-white/10'}">
+                                    ${done ? '✓' : t('mark')}
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </section>`;
+        }
+
+        function renderFeedView() {
+            return `
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display text-lg font-black text-white">${t('feed_title')}</h2>
+                        <p class="text-xs text-zinc-400">${t('feed_sub')}</p>
+                    </div>
+                    <button onclick="openVideoModal()" class="rounded-xl bg-gradient-to-r from-ferrari to-orange-600 px-3.5 py-2 text-xs font-black text-white shadow-lg shadow-ferrari/20">${t('post_btn')}</button>
+                </div>
+
+                ${state.videos.length === 0 ? `
+                <div class="rounded-3xl border border-dashed border-white/15 bg-carbon/50 p-10 text-center">
+                    <p class="text-3xl mb-2">🎥</p>
+                    <p class="text-xs text-zinc-400">${t('empty_feed')}</p>
+                </div>` : `
+                <div class="space-y-4">
+                    ${state.videos.map((v, idx) => `
+                    <article class="overflow-hidden rounded-3xl border border-white/10 bg-carbon shadow-xl">
+                        <div class="flex items-center justify-between px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-electric/20 text-[10px] font-black text-electric">${t('you')}</div>
+                                <span class="text-xs font-bold text-white">${v.caption}</span>
+                            </div>
+                            <span class="text-[10px] text-zinc-500">${v.date}</span>
+                        </div>
+                        <div class="bg-black">
+                            <video src="${v.src}" controls playsinline class="max-h-80 w-full object-cover"></video>
+                        </div>
+                        <div class="flex items-center gap-4 px-4 py-3 border-t border-white/5">
+                            <button onclick="likeVideo(${idx})" class="flex items-center gap-1.5 text-xs font-bold ${v.liked ? 'text-ferrari' : 'text-zinc-300'}">
+                                <span>${v.liked ? '❤️' : '🤍'}</span> <span>${v.likes}</span>
+                            </button>
+                            <button onclick="shareVideo(${idx})" class="flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-electric">
+                                <span>🔗</span> <span>Share</span>
+                            </button>
+                        </div>
+                        <div class="px-4 pb-3 space-y-2">
+                            ${(v.comments || []).map(c => `<p class="text-xs text-zinc-300"><strong class="text-electric">${t('you')}:</strong> ${c}</p>`).join('')}
+                            <form onsubmit="addComment(event, ${idx})" class="flex gap-2">
+                                <input name="comment" required type="text" placeholder="${t('comment_ph')}" class="flex-1 rounded-xl border border-white/10 bg-steel px-3 py-1.5 text-xs text-white outline-none focus:border-electric">
+                                <button type="submit" class="rounded-xl bg-electric px-3 py-1.5 text-[11px] font-black text-obsidian">${t('send')}</button>
+                            </form>
+                        </div>
+                    </article>`).join('')}
+                </div>`}
+            </section>`;
+        }
+
+        function renderChallengesView() {
+            return `
+            <section class="space-y-4">
+                <div>
+                    <h2 class="font-display text-lg font-black text-white">${t('challenges_title')}</h2>
+                    <p class="text-xs text-zinc-400">${t('challenges_sub')}</p>
+                </div>
+                <div class="space-y-3">
+                    ${DAILY_CHALLENGES.map(ch => {
+                        const done = state.completedChallenges.includes(ch.id);
+                        return `
+                        <div class="flex items-center justify-between gap-3 rounded-2xl border ${done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-white/10 bg-carbon'} p-4">
+                            <div>
+                                <p class="font-display text-sm font-black text-white">${ch.trick}</p>
+                                <p class="text-xs text-zinc-400">${ch.label[state.lang] || ch.label.es}</p>
+                                <span class="mt-1 inline-block text-[11px] font-black text-electric">+${ch.xp} XP</span>
+                            </div>
+                            <button onclick="toggleChallenge('${ch.id}')" class="rounded-xl px-3 py-2 text-xs font-black ${done ? 'bg-emerald-500 text-obsidian' : 'bg-steel text-white border border-white/10'}">
+                                ${done ? t('done') : t('mark')}
+                            </button>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </section>`;
+        }
+
+        function renderRankingView() {
+            const rank = getCurrentRank();
+            return `
+            <section class="space-y-4">
+                <div>
+                    <h2 class="font-display text-lg font-black text-white">${t('ranking_title')}</h2>
+                    <p class="text-xs text-zinc-400">${t('ranking_sub')}</p>
+                </div>
+                <div class="flex items-center justify-between rounded-2xl border border-electric/40 bg-electric/10 p-4 shadow-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="font-display text-lg font-black text-electric">#1</span>
+                        ${getRankBadgeSVG(rank, 40)}
+                        <div>
+                            <p class="font-display text-sm font-black text-white">${t('you')}</p>
+                            <p class="text-[11px] font-bold" style="color:${rank.color}">${rank.name[state.lang]}</p>
+                        </div>
+                    </div>
+                    <span class="font-display text-sm font-black text-white">${state.xp} XP</span>
+                </div>
+            </section>`;
+        }
+
+        // ============================================================
+        // 6. ACCIONES (XP, TRUCOS, VÍDEOS, MODALES)
+        // ============================================================
+        function addXP(amount) {
+            const oldRank = getCurrentRank();
+            state.xp = Math.max(0, state.xp + amount);
+            const newRank = getCurrentRank();
+            if (newRank.id !== oldRank.id && amount > 0) {
+                showToast(`${t('rank_up')} ${newRank.name[state.lang]}`, '🏆');
+            } else {
+                showToast(`${amount >= 0 ? '+' : ''}${amount} XP`, amount >= 0 ? '⚡' : '↩️');
+            }
+            saveState();
+            render();
+        }
+
+        function toggleTrick(id) {
+            const tr = getAllTricks().find(x => x.id === id);
+            if (!tr) return;
+            const idx = state.completedTricks.indexOf(id);
+            if (idx === -1) {
+                state.completedTricks.push(id);
+                addXP(tr.xp);
+            } else {
+                state.completedTricks.splice(idx, 1);
+                addXP(-tr.xp);
+            }
+        }
+
+        function toggleChallenge(id) {
+            const ch = DAILY_CHALLENGES.find(x => x.id === id);
+            if (!ch) return;
+            const idx = state.completedChallenges.indexOf(id);
+            if (idx === -1) {
+                state.completedChallenges.push(id);
+                addXP(ch.xp);
+            } else {
+                state.completedChallenges.splice(idx, 1);
+                addXP(-ch.xp);
+            }
+        }
+
+        function openAddTrickModal() { document.getElementById('add-trick-modal').classList.replace('hidden', 'flex'); }
+        function closeAddTrickModal() { document.getElementById('add-trick-modal').classList.replace('flex', 'hidden'); }
+
+        function submitCustomTrick(e) {
+            e.preventDefault();
+            const name = document.getElementById('custom-name').value.trim();
+            const cat = document.getElementById('custom-cat').value;
+            const desc = document.getElementById('custom-desc').value.trim();
+            const diff = document.getElementById('custom-diff').value;
+            const xp = parseInt(document.getElementById('custom-xp').value, 10) || 100;
+            const anim = cat.startsWith('acro_front') ? 'frontflip' : cat.startsWith('acro_back') ? 'backflip' : cat === 'pkr_vaults' ? 'vault' : cat === 'pkr_walls' ? 'wall' : cat === 'pkr_bars' ? 'bar' : 'jump';
+            state.customTricks.push({ id: 'custom_' + Date.now(), name, cat, anim, diff, xp, desc: { es: desc, ca: desc, en: desc } });
+            saveState();
+            e.target.reset();
+            closeAddTrickModal();
+            showToast(`+ ${name}`, '✨');
+            render();
+        }
+
+        function openRanksModal() {
+            const list = document.getElementById('ranks-list');
+            list.innerHTML = RANKS.map(r => `
+                <div class="flex items-center justify-between rounded-2xl border border-white/10 bg-steel/60 p-3">
+                    <div class="flex items-center gap-3">
+                        ${getRankBadgeSVG(r, 42)}
+                        <div>
+                            <p class="font-display text-sm font-black" style="color:${r.color}">${r.name[state.lang]}</p>
+                            <p class="text-[11px] text-zinc-400">${r.minXP}+ XP</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+            document.getElementById('ranks-modal').classList.replace('hidden', 'flex');
+        }
+        function closeRanksModal() { document.getElementById('ranks-modal').classList.replace('flex', 'hidden'); }
+
+        function openVideoModal() { document.getElementById('add-video-modal').classList.replace('hidden', 'flex'); }
+        function closeVideoModal() { document.getElementById('add-video-modal').classList.replace('flex', 'hidden'); }
+
+        function submitVideoPost(e) {
+            e.preventDefault();
+            const caption = document.getElementById('video-caption').value.trim();
+            const fileInput = document.getElementById('video-file');
+            const urlInput = document.getElementById('video-url').value.trim();
+            let src = urlInput;
+            if (fileInput.files && fileInput.files[0]) {
+                src = URL.createObjectURL(fileInput.files[0]);
+            }
+            if (!src) return;
+            state.videos.unshift({ caption, src, likes: 0, liked: false, comments: [], date: new Date().toLocaleDateString() });
+            e.target.reset();
+            closeVideoModal();
+            render();
+        }
+
+        function likeVideo(idx) {
+            const v = state.videos[idx];
+            v.liked = !v.liked;
+            v.likes += v.liked ? 1 : -1;
+            render();
+        }
+        function addComment(e, idx) {
+            e.preventDefault();
+            const val = e.target.comment.value.trim();
+            if (!val) return;
+            state.videos[idx].comments.push(val);
+            e.target.reset();
+            render();
+        }
+        function shareVideo(idx) {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(t('shared'), '🔗');
+        }
+
+        // ============================================================
+        // 7. MOTOR DE ANIMACIÓN 3D (THREE.JS)
+        // ============================================================
+        let threeRAF = null;
+        let threeRenderer = null;
+
+        function openInfoModal(trickId) {
+            const tr = getAllTricks().find(x => x.id === trickId);
+            if (!tr) return;
+            document.getElementById('info-title').textContent = tr.name;
+            document.getElementById('info-cat-badge').textContent = tr.cat.replace('_', ' ');
+            document.getElementById('info-desc').textContent = typeof tr.desc === 'object' ? (tr.desc[state.lang] || tr.desc.es) : tr.desc;
+            document.getElementById('info-diff').textContent = t('diff_' + tr.diff);
+            document.getElementById('info-xp').textContent = `+${tr.xp} XP`;
+            document.getElementById('info-modal').classList.replace('hidden', 'flex');
+            setTimeout(() => init3DScene(tr.anim || 'frontflip', tr.id), 50);
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.replace('flex', 'hidden');
+            if (threeRAF) {
+                cancelAnimationFrame(threeRAF);
+                threeRAF = null;
+            }
+            if (threeRenderer) {
+                threeRenderer.dispose();
+                threeRenderer = null;
+            }
+        }
+
+        function init3DScene(animType, trickId = '') {
+            const container = document.getElementById('three-container');
+            if (!container || typeof THREE === 'undefined') return;
+            container.querySelectorAll('canvas').forEach(el => el.remove());
+
+            const w = container.clientWidth || 300;
+            const h = container.clientHeight || 224;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(0, 1.35, 6.4);
+            camera.lookAt(0, 1.15, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+            threeRenderer = renderer;
+
+            scene.add(new THREE.AmbientLight(0xd8dee9, 0.65));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            keyLight.position.set(3.5, 6, 4.5);
+            scene.add(keyLight);
+            const rimBlue = new THREE.DirectionalLight(0x00D2FF, 0.55);
+            rimBlue.position.set(-4, 3, -3);
+            scene.add(rimBlue);
+            const fillLight = new THREE.DirectionalLight(0x94A3B8, 0.45);
+            fillLight.position.set(2, -1, -3);
+            scene.add(fillLight);
+
+            const grid = new THREE.GridHelper(6, 12, 0x00D2FF, 0x222230);
+            scene.add(grid);
+
+            if (animType === 'vault') {
+                const boxLen = trickId === 'doble_gat' ? 1.5 : 0.65;
+                const box = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.15, 0.85, boxLen),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.2, transparent: true, opacity: 0.72 })
+                );
+                box.position.set(0, 0.425, 0);
+                scene.add(box);
+                const rim = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.17, 0.04, boxLen + 0.02),
+                    new THREE.MeshStandardMaterial({ color: 0x00D2FF, emissive: 0x00D2FF, emissiveIntensity: 0.4 })
+                );
+                rim.position.set(0, 0.85, 0);
+                scene.add(rim);
+            } else if (animType === 'bar' || trickId === 'swing_gain') {
+                const bar = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.035, 0.035, 2.2, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x00D2FF, emissive: 0x00D2FF, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.8 })
+                );
+                bar.rotation.z = Math.PI / 2;
+                bar.position.set(0, 2.15, 0);
+                scene.add(bar);
+            } else if (animType === 'wall') {
+                const wall = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.2, 2.5, 0.25),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8, transparent: true, opacity: 0.7 })
+                );
+                wall.position.set(0, 1.25, -0.75);
+                scene.add(wall);
+                const ledge = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.22, 0.05, 0.28),
+                    new THREE.MeshStandardMaterial({ color: 0x00D2FF, emissive: 0x00D2FF, emissiveIntensity: 0.4 })
+                );
+                ledge.position.set(0, 2.5, -0.75);
+                scene.add(ledge);
+            }
+
+            const trailPoints = [];
+            const trailGeo = new THREE.BufferGeometry();
+            const trailMat = new THREE.LineBasicMaterial({ color: 0x00D2FF, transparent: true, opacity: 0.65 });
+            const trailLine = new THREE.Line(trailGeo, trailMat);
+            scene.add(trailLine);
+
+            const matClay = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55, metalness: 0.08 });
+            const matJoint = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.25 });
+            const matShorts = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, metalness: 0.1 });
+
+            const rootGroup = new THREE.Group();
+            const bodyGroup = new THREE.Group();
+            bodyGroup.position.y = -0.95;
+
+            const torsoPivot = new THREE.Group();
+            torsoPivot.position.set(0, 0.96, 0);
+            bodyGroup.add(torsoPivot);
+
+            const waistJoint = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), matJoint);
+            waistJoint.scale.set(1.1, 0.55, 0.8);
+            torsoPivot.add(waistJoint);
+
+            const abs = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.138, 0.25, 20), matClay);
+            abs.scale.set(1.02, 1, 0.72);
+            abs.position.set(0, 0.11, 0);
+            torsoPivot.add(abs);
+
+            const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.155, 0.34, 24), matClay);
+            chest.scale.set(1.08, 1, 0.68);
+            chest.position.set(0, 0.39, 0);
+            torsoPivot.add(chest);
+
+            const pecL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 16), matClay);
+            pecL.scale.set(1.05, 0.72, 0.65);
+            pecL.position.set(-0.095, 0.41, 0.095);
+            const pecR = pecL.clone();
+            pecR.position.x = 0.095;
+            torsoPivot.add(pecL, pecR);
+
+            const headPivot = new THREE.Group();
+            headPivot.position.set(0, 0.58, -0.01);
+            torsoPivot.add(headPivot);
+
+            const neckJoint = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), matJoint);
+            headPivot.add(neckJoint);
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.13, 16), matClay);
+            neck.position.set(0, 0.05, 0);
+            headPivot.add(neck);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 24), matClay);
+            head.scale.set(0.88, 1.12, 0.96);
+            head.position.set(0, 0.24, 0.01);
+            headPivot.add(head);
+
+            const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.068, 0.11, 16), matClay);
+            jaw.scale.set(0.95, 1, 0.85);
+            jaw.position.set(0, 0.12, 0.035);
+            headPivot.add(jaw);
+
+            const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.158, 0.18, 20), matShorts);
+            pelvis.scale.set(1.08, 1, 0.78);
+            pelvis.position.set(0, 0.89, 0);
+            bodyGroup.add(pelvis);
+
+            function createLimb(topR, botR, len, mat) {
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, len, 16), mat);
+                mesh.position.y = -len / 2;
+                return mesh;
+            }
+
+            const shoulderGeo = new THREE.SphereGeometry(0.088, 16, 16);
+            function buildArm(side) {
+                const armPivot = new THREE.Group();
+                armPivot.position.set(side * 0.255, 0.50, 0);
+                armPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), matJoint));
+                const deltoid = new THREE.Mesh(shoulderGeo, matClay);
+                deltoid.scale.set(0.95, 1.05, 0.9);
+                deltoid.position.set(side * 0.012, -0.02, 0);
+                armPivot.add(deltoid);
+                armPivot.add(createLimb(0.068, 0.056, 0.30, matClay));
+                const elbowPivot = new THREE.Group();
+                elbowPivot.position.set(0, -0.30, 0);
+                elbowPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.054, 14, 14), matJoint));
+                elbowPivot.add(createLimb(0.054, 0.036, 0.28, matClay));
+                const wristPivot = new THREE.Group();
+                wristPivot.position.set(0, -0.28, 0);
+                wristPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 12), matJoint));
+                const hand = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.11, 0.075), matClay);
+                hand.position.set(0, -0.055, 0.01);
+                wristPivot.add(hand);
+                elbowPivot.add(wristPivot);
+                armPivot.add(elbowPivot);
+                return { armPivot, elbowPivot, wristPivot };
+            }
+            const leftArm = buildArm(-1);
+            const rightArm = buildArm(1);
+            torsoPivot.add(leftArm.armPivot, rightArm.armPivot);
+
+            function buildLeg(side) {
+                const hipPivot = new THREE.Group();
+                hipPivot.position.set(side * 0.105, 0.84, 0);
+                hipPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 14), matJoint));
+                hipPivot.add(createLimb(0.098, 0.068, 0.42, matClay));
+                const kneePivot = new THREE.Group();
+                kneePivot.position.set(0, -0.42, 0);
+                kneePivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 14), matJoint));
+                kneePivot.add(createLimb(0.066, 0.040, 0.40, matClay));
+                const anklePivot = new THREE.Group();
+                anklePivot.position.set(0, -0.40, 0);
+                anklePivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), matJoint));
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.21), matClay);
+                foot.position.set(0, -0.025, 0.055);
+                anklePivot.add(foot);
+                kneePivot.add(anklePivot);
+                hipPivot.add(kneePivot);
+                return { hipPivot, kneePivot, anklePivot };
+            }
+            const leftLeg = buildLeg(-1);
+            const rightLeg = buildLeg(1);
+            bodyGroup.add(leftLeg.hipPivot, rightLeg.hipPivot);
+
+            rootGroup.add(bodyGroup);
+            scene.add(rootGroup);
+
+            let dragging = false, prevX = 0, rotY = 0.65;
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', e => { dragging = true; prevX = e.clientX; });
+            window.addEventListener('pointerup', () => dragging = false);
+            dom.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                rotY += (e.clientX - prevX) * 0.015;
+                prevX = e.clientX;
+            });
+
+            function resetPose() {
+                rootGroup.rotation.set(0, rotY, 0);
+                rootGroup.position.set(0, 0.95, 0);
+                torsoPivot.rotation.set(0, 0, 0);
+                headPivot.rotation.set(0, 0, 0);
+                leftArm.armPivot.rotation.set(0, 0, 0.14);
+                rightArm.armPivot.rotation.set(0, 0, -0.14);
+                leftArm.elbowPivot.rotation.set(-0.15, 0, 0);
+                rightArm.elbowPivot.rotation.set(-0.15, 0, 0);
+                leftArm.wristPivot.rotation.set(0, 0, 0);
+                rightArm.wristPivot.rotation.set(0, 0, 0);
+                leftLeg.hipPivot.rotation.set(0, 0, 0);
+                rightLeg.hipPivot.rotation.set(0, 0, 0);
+                leftLeg.kneePivot.rotation.set(0, 0, 0);
+                rightLeg.kneePivot.rotation.set(0, 0, 0);
+                leftLeg.anklePivot.rotation.set(0, 0, 0);
+                rightLeg.anklePivot.rotation.set(0, 0, 0);
+            }
+
+            let tClock = 0;
+            function easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+            function smoothstep(edge0, edge1, x) {
+                const k = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+                return k * k * (3 - 2 * k);
+            }
+
+            const twistCount =
+                trickId === 'barani' || trickId === 'arabian' ? 0.5 :
+                trickId === 'full' || trickId === 'cork' || trickId === 'loser' ? 1 :
+                trickId === 'rudi' ? 1.5 :
+                trickId === 'dubfull' ? 2 :
+                trickId === 'randi' ? 2.5 :
+                trickId === 'tripfull' ? 3 :
+                trickId === 'adolf' ? 3.5 :
+                trickId === 'quadfull' ? 4 :
+                trickId === 'adi' ? 4.5 : 0;
+
+            const endTwistAngle = twistCount * Math.PI * 2;
+            const endZ = (trickId === 'gainer' || trickId === 'loser' || trickId === 'voltereta') ? 0.7 :
+                         animType === 'vault' ? 1.35 :
+                         animType === 'wall' ? -0.35 : 0;
+
+            function animate() {
+                threeRAF = requestAnimationFrame(animate);
+                tClock += 0.016;
+                const u = Math.min(1, tClock / 3.8);
+                resetPose();
+
+                if (u >= 1) {
+                    const breath = Math.sin(tClock * 2.2) * 0.012;
+                    rootGroup.position.set(0, 0.95 + breath, endZ);
+                    rootGroup.rotation.set(0, rotY + endTwistAngle, 0);
+                    torsoPivot.rotation.x = 0.04;
+                    leftArm.armPivot.rotation.z = 0.16;
+                    rightArm.armPivot.rotation.z = -0.16;
+                    leftArm.elbowPivot.rotation.x = -0.18;
+                    rightArm.elbowPivot.rotation.x = -0.18;
+                    leftLeg.kneePivot.rotation.x = 0.04;
+                    rightLeg.kneePivot.rotation.x = 0.04;
+                    renderer.render(scene, camera);
+                    return;
+                }
+
+                const air = Math.sin(smoothstep(0.15, 0.85, u) * Math.PI);
+
+                if (animType === 'frontflip' || animType === 'backflip') {
+                    const isBack = animType === 'backflip';
+                    const isLayout = trickId === 'layout';
+                    const isPike = trickId === 'pike';
+                    const isKick = trickId === 'webster' || trickId === 'cutado' || trickId === 'cork' || trickId === 'gainer';
+                    const flips = trickId === 'dubback' ? 2 : 1;
+
+                    if (u < 0.20) {
+                        const c = smoothstep(0, 0.20, u);
+                        rootGroup.position.y = 0.95 - c * 0.20;
+                        torsoPivot.rotation.x = isBack ? c * 0.28 : c * 0.38;
+                        headPivot.rotation.x = isBack ? -c * 0.18 : c * 0.15;
+                        leftLeg.hipPivot.rotation.x = -c * 0.65;
+                        rightLeg.hipPivot.rotation.x = -c * 0.65;
+                        leftLeg.kneePivot.rotation.x = c * 0.95;
+                        rightLeg.kneePivot.rotation.x = c * 0.95;
+                        leftArm.armPivot.rotation.x = isBack ? -c * 0.9 : c * 0.75;
+                        rightArm.armPivot.rotation.x = isBack ? -c * 0.9 : c * 0.75;
+                        leftArm.elbowPivot.rotation.x = -0.45;
+                        rightArm.elbowPivot.rotation.x = -0.45;
+                    } else if (u < 0.82) {
+                        const p = (u - 0.20) / 0.62;
+                        const pe = easeInOut(p);
+                        const arc = Math.sin(p * Math.PI);
+                        rootGroup.position.y = 0.95 + arc * 1.25;
+                        rootGroup.rotation.x = (isBack ? -1 : 1) * pe * Math.PI * 2 * flips;
+                        if (twistCount > 0) rootGroup.rotation.y = rotY + pe * endTwistAngle;
+                        if (trickId === 'gainer' || trickId === 'loser' || trickId === 'voltereta') rootGroup.position.z = -0.5 + pe * 1.2;
+
+                        const isVerticalTwist = twistCount > 0 || trickId === 'atwist' || trickId === 'btwist';
+                        if (isLayout || isVerticalTwist) {
+                            torsoPivot.rotation.x = -0.05 * arc;
+                            headPivot.rotation.x = 0.05 * arc;
+                            leftArm.armPivot.rotation.x = isVerticalTwist ? -0.35 * arc : -2.1 * arc;
+                            rightArm.armPivot.rotation.x = isVerticalTwist ? -0.35 * arc : -2.1 * arc;
+                            leftArm.armPivot.rotation.z = isVerticalTwist ? -0.08 * arc : 0.14;
+                            rightArm.armPivot.rotation.z = isVerticalTwist ? 0.08 * arc : -0.14;
+                            leftArm.elbowPivot.rotation.x = isVerticalTwist ? -1.45 * arc : -0.15;
+                            rightArm.elbowPivot.rotation.x = isVerticalTwist ? -1.45 * arc : -0.15;
+                            leftLeg.anklePivot.rotation.x = 0.35 * arc;
+                            rightLeg.anklePivot.rotation.x = 0.35 * arc;
+                        } else if (isPike) {
+                            torsoPivot.rotation.x = 0.7 * arc;
+                            leftLeg.hipPivot.rotation.x = -1.45 * arc;
+                            rightLeg.hipPivot.rotation.x = -1.45 * arc;
+                            leftArm.armPivot.rotation.x = -1.0 * arc;
+                            rightArm.armPivot.rotation.x = -1.0 * arc;
+                        } else if (isKick) {
+                            leftLeg.hipPivot.rotation.x = -1.05 * arc;
+                            rightLeg.hipPivot.rotation.x = 0.4 * arc;
+                            rightLeg.kneePivot.rotation.x = 0.3 * arc;
+                            leftArm.armPivot.rotation.x = -1.4 * arc;
+                            rightArm.armPivot.rotation.x = -0.7 * arc;
+                        } else {
+                            const tuck = Math.sin(p * Math.PI);
+                            torsoPivot.rotation.x = tuck * 0.58;
+                            headPivot.rotation.x = tuck * 0.28;
+                            leftLeg.hipPivot.rotation.x = -tuck * 1.35;
+                            rightLeg.hipPivot.rotation.x = -tuck * 1.35;
+                            leftLeg.kneePivot.rotation.x = tuck * 1.7;
+                            rightLeg.kneePivot.rotation.x = tuck * 1.7;
+                            leftArm.armPivot.rotation.x = -tuck * 1.2;
+                            rightArm.armPivot.rotation.x = -tuck * 1.2;
+                            leftArm.elbowPivot.rotation.x = -tuck * 0.95;
+                            rightArm.elbowPivot.rotation.x = -tuck * 0.95;
+                        }
+                    } else {
+                        const l = (u - 0.82) / 0.18;
+                        const settle = Math.sin(l * Math.PI);
+                        rootGroup.position.y = 0.95 - settle * 0.16;
+                        rootGroup.rotation.y = rotY + endTwistAngle;
+                        rootGroup.position.z = endZ;
+                        torsoPivot.rotation.x = settle * 0.24;
+                        leftLeg.hipPivot.rotation.x = -settle * 0.48;
+                        rightLeg.hipPivot.rotation.x = -settle * 0.48;
+                        leftLeg.kneePivot.rotation.x = settle * 0.78;
+                        rightLeg.kneePivot.rotation.x = settle * 0.78;
+                        leftArm.armPivot.rotation.x = -settle * 0.45;
+                        rightArm.armPivot.rotation.x = -settle * 0.45;
+                    }
+                } else if (animType === 'vault') {
+                    const pe = easeInOut(u);
+                    rootGroup.position.z = -1.35 + pe * 2.7;
+                    rootGroup.position.y = 0.95 + air * 0.78;
+                    if (trickId === 'doyle') {
+                        torsoPivot.rotation.x = 0.35 * air; torsoPivot.rotation.z = -0.25 * air;
+                        leftArm.armPivot.rotation.x = -1.1 * air; rightArm.armPivot.rotation.x = -0.3 * air;
+                        rightLeg.hipPivot.rotation.x = -1.15 * air; rightLeg.kneePivot.rotation.x = 1.35 * air;
+                        leftLeg.hipPivot.rotation.x = -0.75 * air; leftLeg.kneePivot.rotation.x = 0.35 * air;
+                    } else if (trickId === 'pasavallas') {
+                        rootGroup.rotation.z = air * 1.18; torsoPivot.rotation.x = 0.15 * air;
+                        leftArm.armPivot.rotation.x = -0.8 * air; leftArm.armPivot.rotation.z = 0.85 * air; rightArm.armPivot.rotation.z = -0.6 * air;
+                        leftLeg.hipPivot.rotation.x = -0.25 * air; rightLeg.hipPivot.rotation.x = -0.45 * air;
+                        leftLeg.kneePivot.rotation.x = 0.35 * air; rightLeg.kneePivot.rotation.x = 0.55 * air;
+                    } else if (trickId === 'lladre') {
+                        rootGroup.rotation.z = air * 0.95; rootGroup.rotation.y = rotY + Math.sin(u * Math.PI) * 0.75;
+                        leftArm.armPivot.rotation.x = -1.1 * smoothstep(0.1, 0.5, u) * (1 - smoothstep(0.5, 0.8, u));
+                        rightArm.armPivot.rotation.x = -1.1 * smoothstep(0.45, 0.75, u) * (1 - smoothstep(0.75, 0.95, u));
+                        leftLeg.hipPivot.rotation.x = -0.95 * air; rightLeg.hipPivot.rotation.x = -0.95 * air;
+                        leftLeg.kneePivot.rotation.x = 0.25 * air; rightLeg.kneePivot.rotation.x = 0.25 * air;
+                    } else if (trickId === 'gat' || trickId === 'gat_llancat' || trickId === 'doble_gat') {
+                        const boost = trickId === 'gat_llancat' ? 0.25 : 0;
+                        rootGroup.position.y = 0.95 + air * (0.78 + boost);
+                        if (trickId === 'doble_gat') rootGroup.position.y = 0.95 + Math.abs(Math.sin(u * Math.PI * 2)) * 0.72;
+                        torsoPivot.rotation.x = 0.78 * air; headPivot.rotation.x = -0.25 * air;
+                        leftArm.armPivot.rotation.x = -1.55 * air; rightArm.armPivot.rotation.x = -1.55 * air;
+                        leftArm.elbowPivot.rotation.x = -0.2; rightArm.elbowPivot.rotation.x = -0.2;
+                        leftLeg.hipPivot.rotation.x = -1.15 * air; rightLeg.hipPivot.rotation.x = -1.15 * air;
+                        leftLeg.kneePivot.rotation.x = 1.5 * air; rightLeg.kneePivot.rotation.x = 1.5 * air;
+                    } else if (trickId === 'rompe_munecas') {
+                        torsoPivot.rotation.x = -0.45 * air;
+                        leftLeg.hipPivot.rotation.x = -1.15 * air; rightLeg.hipPivot.rotation.x = -1.15 * air;
+                        leftLeg.kneePivot.rotation.x = 0.15 * air; rightLeg.kneePivot.rotation.x = 0.15 * air;
+                        const handPush = smoothstep(0.45, 0.85, u);
+                        leftArm.armPivot.rotation.x = 0.9 * handPush; rightArm.armPivot.rotation.x = 0.9 * handPush;
+                    } else if (trickId === 'reverso') {
+                        rootGroup.rotation.y = rotY + pe * Math.PI * 2; torsoPivot.rotation.x = 0.3 * air;
+                        leftLeg.hipPivot.rotation.x = -0.6 * air; rightLeg.hipPivot.rotation.x = -0.6 * air;
+                        leftLeg.kneePivot.rotation.x = 0.8 * air; rightLeg.kneePivot.rotation.x = 0.8 * air;
+                        leftArm.armPivot.rotation.x = -0.8 * air; rightArm.armPivot.rotation.x = -0.8 * air;
+                    } else {
+                        rootGroup.rotation.z = Math.sin(u * Math.PI) * 0.82; torsoPivot.rotation.x = 0.25 * air;
+                        leftArm.armPivot.rotation.x = -1.0 * air; leftArm.armPivot.rotation.z = 0.55 * air;
+                        leftLeg.hipPivot.rotation.x = -0.55 * air; rightLeg.hipPivot.rotation.x = -0.4 * air;
+                        leftLeg.kneePivot.rotation.x = 0.72 * air; rightLeg.kneePivot.rotation.x = 0.58 * air;
+                    }
+                } else if (animType === 'bar') {
+                    if (trickId === 'underbar') {
+                        const pe = easeInOut(u);
+                        rootGroup.position.set(0, 1.15 + (1 - air) * 0.1, -1.1 + pe * 2.2);
+                        torsoPivot.rotation.x = -0.65 * air;
+                        leftArm.armPivot.rotation.x = -2.4 * air; rightArm.armPivot.rotation.x = -2.4 * air;
+                        leftLeg.hipPivot.rotation.x = -1.1 * air; rightLeg.hipPivot.rotation.x = -1.1 * air;
+                        leftLeg.kneePivot.rotation.x = 0.25 * air; rightLeg.kneePivot.rotation.x = 0.25 * air;
+                    } else {
+                        const swing = Math.sin(u * Math.PI * 2) * 0.75 * (1 - smoothstep(0.75, 1, u));
+                        rootGroup.position.set(0, 1.38 + Math.cos(swing) * 0.06, Math.sin(swing) * 0.58);
+                        rootGroup.rotation.x = swing * 0.65;
+                        leftArm.armPivot.rotation.x = -2.75 * (1 - smoothstep(0.8, 1, u));
+                        rightArm.armPivot.rotation.x = -2.75 * (1 - smoothstep(0.8, 1, u));
+                        leftArm.elbowPivot.rotation.x = -0.15; rightArm.elbowPivot.rotation.x = -0.15;
+                        leftLeg.hipPivot.rotation.x = -Math.cos(swing) * 0.35 * (1 - smoothstep(0.8, 1, u));
+                        rightLeg.hipPivot.rotation.x = -Math.cos(swing) * 0.35 * (1 - smoothstep(0.8, 1, u));
+                        leftLeg.kneePivot.rotation.x = 0.28 * (1 - smoothstep(0.8, 1, u));
+                        rightLeg.kneePivot.rotation.x = 0.28 * (1 - smoothstep(0.8, 1, u));
+                    }
+                } else if (animType === 'wall') {
+                    const pe = easeInOut(u);
+                    if (trickId === 'tictac') {
+                        const contact = Math.sin(smoothstep(0.15, 0.72, u) * Math.PI);
+                        rootGroup.position.set(pe * 0.72, 0.95 + air * 0.78, 0.15 - contact * 0.58);
+                        rootGroup.rotation.y = rotY + pe * 0.75;
+                        torsoPivot.rotation.z = -0.32 * contact; torsoPivot.rotation.x = 0.18 * contact;
+                        rightLeg.hipPivot.rotation.x = -1.05 * contact; rightLeg.kneePivot.rotation.x = 0.78 * contact;
+                        leftLeg.hipPivot.rotation.x = 0.25 * contact;
+                        leftArm.armPivot.rotation.x = -1.35 * contact; leftArm.armPivot.rotation.z = 0.35 * contact;
+                        leftArm.elbowPivot.rotation.x = -0.35 * contact; leftArm.wristPivot.rotation.x = -0.5 * contact;
+                        rightArm.armPivot.rotation.x = -0.75 * contact; rightArm.elbowPivot.rotation.x = -0.45 * contact;
+                    } else if (trickId === 'grimpeo') {
+                        rootGroup.position.z = -0.38;
+                        if (u < 0.25) {
+                            const c = smoothstep(0, 0.25, u);
+                            rootGroup.position.y = 0.78 + c * 0.08; torsoPivot.rotation.x = 0.15;
+                            leftArm.armPivot.rotation.x = -2.85; rightArm.armPivot.rotation.x = -2.85;
+                            leftArm.elbowPivot.rotation.x = -0.25 * c; rightArm.elbowPivot.rotation.x = -0.25 * c;
+                            leftArm.wristPivot.rotation.x = 0.4; rightArm.wristPivot.rotation.x = 0.4;
+                            leftLeg.hipPivot.rotation.x = -0.55 * c; leftLeg.kneePivot.rotation.x = 0.75 * c;
+                        } else if (u < 0.65) {
+                            const p = smoothstep(0.25, 0.65, u);
+                            rootGroup.position.y = 0.86 + p * 0.68; torsoPivot.rotation.x = 0.15 + p * 0.22;
+                            leftArm.armPivot.rotation.x = -2.85 + p * 1.45; rightArm.armPivot.rotation.x = -2.85 + p * 1.45;
+                            leftArm.elbowPivot.rotation.x = -0.25 - Math.sin(p * Math.PI) * 1.35;
+                            rightArm.elbowPivot.rotation.x = -0.25 - Math.sin(p * Math.PI) * 1.35;
+                            leftArm.wristPivot.rotation.x = 0.4 * (1 - p); rightArm.wristPivot.rotation.x = 0.4 * (1 - p);
+                            leftLeg.hipPivot.rotation.x = -0.55 - Math.sin(p * Math.PI) * 0.75;
+                            leftLeg.kneePivot.rotation.x = 0.75 + Math.sin(p * Math.PI) * 0.75;
+                            rightLeg.hipPivot.rotation.x = 0.25 * p;
+                        } else {
+                            const s = smoothstep(0.65, 1, u);
+                            rootGroup.position.y = 1.54 + s * 0.42; rootGroup.position.z = -0.38 - s * 0.18;
+                            torsoPivot.rotation.x = 0.37 * (1 - s);
+                            leftArm.armPivot.rotation.x = -1.4 + s * 1.1; rightArm.armPivot.rotation.x = -1.4 + s * 1.1;
+                            leftArm.elbowPivot.rotation.x = -0.95 * (1 - s); rightArm.elbowPivot.rotation.x = -0.95 * (1 - s);
+                            leftLeg.hipPivot.rotation.x = -0.65 * (1 - s); leftLeg.kneePivot.rotation.x = 0.85 * (1 - s);
+                        }
+                    } else {
+                        const grab = smoothstep(0.32, 0.58, u);
+                        const absorb = Math.sin(smoothstep(0.45, 0.92, u) * Math.PI);
+                        rootGroup.position.z = 0.25 - smoothstep(0, 0.55, u) * 0.62;
+                        rootGroup.position.y = 0.95 + Math.sin(smoothstep(0, 0.6, u) * Math.PI) * 0.72 - absorb * 0.12;
+                        torsoPivot.rotation.x = 0.28 * (1 - grab) + 0.12 * grab;
+                        leftArm.armPivot.rotation.x = -1.45 - grab * 1.15; rightArm.armPivot.rotation.x = -1.45 - grab * 1.15;
+                        leftArm.elbowPivot.rotation.x = -0.25 - absorb * 0.65; rightArm.elbowPivot.rotation.x = -0.25 - absorb * 0.65;
+                        leftArm.wristPivot.rotation.x = 0.35 * grab; rightArm.wristPivot.rotation.x = 0.35 * grab;
+                        leftLeg.hipPivot.rotation.x = -0.95 * grab - absorb * 0.25; leftLeg.kneePivot.rotation.x = 1.15 * grab + absorb * 0.25;
+                        rightLeg.hipPivot.rotation.x = -0.78 * grab - absorb * 0.22; rightLeg.kneePivot.rotation.x = 0.98 * grab + absorb * 0.22;
+                    }
+                } else {
+                    if (trickId === 'fondo') {
+                        const drop = smoothstep(0, 0.55, u);
+                        const absorb = Math.sin(smoothstep(0.5, 0.95, u) * Math.PI);
+                        rootGroup.position.y = 1.65 - drop * 0.70 - absorb * 0.25;
+                        torsoPivot.rotation.x = absorb * 0.48;
+                        leftLeg.hipPivot.rotation.x = -absorb * 0.85; rightLeg.hipPivot.rotation.x = -absorb * 0.85;
+                        leftLeg.kneePivot.rotation.x = absorb * 1.25; rightLeg.kneePivot.rotation.x = absorb * 1.25;
+                        leftArm.armPivot.rotation.x = -absorb * 0.95; rightArm.armPivot.rotation.x = -absorb * 0.95;
+                    } else if (trickId === 'zancada') {
+                        rootGroup.position.y = 0.95 + air * 0.85;
+                        const stride = Math.sin(u * Math.PI * 2) * (1 - smoothstep(0.8, 1, u));
+                        leftLeg.hipPivot.rotation.x = stride * 0.72; rightLeg.hipPivot.rotation.x = -stride * 0.72;
+                        leftLeg.kneePivot.rotation.x = Math.max(0, -stride * 0.82); rightLeg.kneePivot.rotation.x = Math.max(0, stride * 0.82);
+                        leftArm.armPivot.rotation.x = -stride * 0.62; rightArm.armPivot.rotation.x = stride * 0.62;
+                    } else {
+                        const pe = easeInOut(u);
+                        rootGroup.position.y = 0.95 + air * 0.85;
+                        if (trickId === 'salt_longitud') rootGroup.position.z = -0.7 + pe * 1.4;
+                        torsoPivot.rotation.x = 0.28 * air;
+                        leftLeg.hipPivot.rotation.x = -0.75 * air; rightLeg.hipPivot.rotation.x = -0.75 * air;
+                        leftLeg.kneePivot.rotation.x = 0.95 * air; rightLeg.kneePivot.rotation.x = 0.95 * air;
+                        leftArm.armPivot.rotation.x = -1.05 * air; rightArm.armPivot.rotation.x = -1.05 * air;
+                    }
+                }
+                if (trailPoints.length === 0 || trailPoints[trailPoints.length - 1].distanceTo(rootGroup.position) > 0.05) {
+                    trailPoints.push(rootGroup.position.clone());
+                    trailGeo.setFromPoints(trailPoints);
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.onload = function () {
+            loadState();
+            render();
+        };
     </script>
 </body>
 </html>
