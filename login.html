@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - APEX FLOW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#09090B',
+                        carbon: '#121216',
+                        electric: '#00D2FF'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-obsidian text-zinc-300 font-sans antialiased p-6 flex items-center justify-center min-h-screen">
+    <div class="max-w-md w-full bg-carbon/80 border border-white/10 rounded-3xl p-8 space-y-6 shadow-2xl">
+        <div class="text-center space-y-2">
+            <h1 class="text-3xl font-black text-white tracking-tight">APEX FLOW</h1>
+            <p id="form-subtitle" class="text-sm text-zinc-400">Inicia sesión para entrar al ranking</p>
+        </div>
+
+        <form id="auth-form" class="space-y-4">
+            <div id="username-field" class="hidden space-y-1">
+                <label class="text-xs font-bold text-zinc-400 uppercase">Nombre de usuario</label>
+                <input type="text" id="username" placeholder="Ej. ParkourPro"
+                    class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-electric transition">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-zinc-400 uppercase">Correo electrónico</label>
+                <input type="email" id="email" required placeholder="tu@correo.com"
+                    class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-electric transition">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-zinc-400 uppercase">Contraseña</label>
+                <input type="password" id="password" required minlength="6" placeholder="••••••••"
+                    class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-electric transition">
+            </div>
+
+            <p id="error-msg" class="text-xs text-red-400 hidden"></p>
+
+            <button type="submit" id="submit-btn"
+                class="w-full bg-gradient-to-r from-electric to-blue-600 text-obsidian font-black py-3 rounded-xl text-sm shadow-lg shadow-electric/25 transition hover:brightness-110">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="text-center text-sm text-zinc-400">
+            <span id="toggle-text">¿No tienes cuenta?</span>
+            <button id="toggle-btn" class="text-electric font-bold hover:underline ml-1">Regístrate</button>
+        </div>
+
+        <p class="text-[11px] text-zinc-500 text-center leading-relaxed">
+            Al continuar, aceptas nuestra
+            <a href="privacidad.html" class="text-zinc-300 underline hover:text-electric">Política de Privacidad</a>.
+        </p>
+
+        <div class="pt-4 border-t border-white/10 text-center">
+            <a href="index.html" class="text-xs text-zinc-400 hover:text-white transition">← Volver a la App</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBZYG6iArzNlf99aWA5S6rkGEVvdT3N9b8",
+            authDomain: "apex-flow-b7ab6.firebaseapp.com",
+            projectId: "apex-flow-b7ab6",
+            storageBucket: "apex-flow-b7ab6.firebasestorage.app",
+            messagingSenderId: "761723184827",
+            appId: "1:761723184827:web:a95b0eac9a6800aa552b9e",
+            measurementId: "G-QNVM3D1H43"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        let isLogin = true;
+        const form = document.getElementById('auth-form');
+        const toggleBtn = document.getElementById('toggle-btn');
+        const toggleText = document.getElementById('toggle-text');
+        const submitBtn = document.getElementById('submit-btn');
+        const subtitle = document.getElementById('form-subtitle');
+        const usernameField = document.getElementById('username-field');
+        const errorMsg = document.getElementById('error-msg');
+
+        toggleBtn.addEventListener('click', () => {
+            isLogin = !isLogin;
+            usernameField.classList.toggle('hidden', isLogin);
+            subtitle.textContent = isLogin ? 'Inicia sesión para entrar al ranking' : 'Crea tu cuenta en APEX FLOW';
+            submitBtn.textContent = isLogin ? 'Iniciar Sesión' : 'Crear Cuenta';
+            toggleText.textContent = isLogin ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?';
+            toggleBtn.textContent = isLogin ? 'Regístrate' : 'Inicia Sesión';
+            errorMsg.classList.add('hidden');
+        });
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.remove('hidden');
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMsg.classList.add('hidden');
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const username = document.getElementById('username').value.trim();
+
+            if (!isLogin && !username) {
+                showError('Introduce un nombre de usuario para el ranking.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = isLogin ? 'Entrando...' : 'Creando cuenta...';
+
+            try {
+                let userCredential;
+                if (isLogin) {
+                    userCredential = await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(userCredential.user, { displayName: username });
+                }
+
+                const user = userCredential.user;
+                localStorage.setItem('apexflow_user', JSON.stringify({
+                    uid: user.uid,
+                    email: user.email,
+                    username: user.displayName || username || email.split('@')[0]
+                }));
+
+                window.location.href = 'index.html';
+            } catch (err) {
+                if (err.code === 'auth/email-already-in-use') {
+                    showError('Ese correo ya está registrado. Inicia sesión.');
+                } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    showError('Correo o contraseña incorrectos.');
+                } else if (err.code === 'auth/weak-password') {
+                    showError('La contraseña debe tener al menos 6 caracteres.');
+                } else {
+                    showError('Error: ' + err.message);
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = isLogin ? 'Iniciar Sesión' : 'Crear Cuenta';
+            }
+        });
+    </script>
+</body>
+</html>
